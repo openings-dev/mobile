@@ -98,7 +98,7 @@ describe("native application identity", () => {
     ) as { dependencies: Record<string, string> };
 
     expect(manifest.dependencies).toMatchObject({
-      expo: "~57.0.33",
+      expo: "~57.0.34",
       "expo-application": "~57.0.3",
       "expo-constants": "~57.0.25",
       "expo-dev-client": "~57.0.22",

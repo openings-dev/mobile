@@ -6,7 +6,7 @@ PODS:
   - EXJSONUtils (57.0.2)
   - EXManifests (57.0.2):
     - ExpoModulesCore
-  - Expo (57.0.33):
+  - Expo (57.0.34):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -181,7 +181,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - ExpoAsset (57.0.21):
+  - ExpoAsset (57.0.22):
     - ExpoModulesCore
   - ExpoDomWebView (57.0.1):
     - ExpoModulesCore
@@ -3082,12 +3082,12 @@ SPEC CHECKSUMS:
   EXConstants: e59c28e02833575201660b07e9d5b1efd49bfc0f
   EXJSONUtils: a49e3ef80dff762108e5690c7b2f360675dcf7f6
   EXManifests: 4c53b2602e03ccf44d0b4ff9c5d655b2c5acba3f
-  Expo: 7c510008f932ff195a2902cfcccfcac593c272b2
+  Expo: ed5b670ba23d5f8af654be3bd35e4ab8f2945227
   expo-dev-client: 7b10241fe506462dc54bd2309d7b031d60d605ff
   expo-dev-launcher: 3329add888cce6d43f84eb2f38d6d364e18c8d89
   expo-dev-menu: 1b5e4551fca24b892fb1f8dcd6e752aab9841bc2
   expo-dev-menu-interface: 7a59e803916fbfd1b96c75ff91ea8dddac7e722f
-  ExpoAsset: a936cb6daa7a1c1f03c9ecc90e2e8feec2c745eb
+  ExpoAsset: 3850e1c49906b04d12a8db94a20e4e501ec3ee37
   ExpoDomWebView: beaec034e51bd028428b98bb1f2633ab79c6d095
   ExpoFileSystem: 28778f942725170102f7c6cf4dee05a526ddacd0
   ExpoFont: f8198a952ba2ff53c9b393b5269ea435f232cfc3
