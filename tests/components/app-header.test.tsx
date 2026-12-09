@@ -81,7 +81,7 @@ describe("AppHeader", () => {
     expect(screen.queryByLabelText("Appearance")).toBeNull();
 
     await fireEvent.press(screen.getByLabelText("Open navigation menu"));
-    expect(screen.getByRole("switch", { name: "Optional product analytics" })).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Optional product analytics" })).toBeNull();
     expect(screen.getByText("Jobs")).toBeTruthy();
     expect(screen.getByText("Communities")).toBeTruthy();
     expect(screen.getByText("Authors")).toBeTruthy();

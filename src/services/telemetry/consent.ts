@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 
 export type AnalyticsConsentState = "undecided" | "granted" | "denied";
 
@@ -22,6 +23,7 @@ function parseConsent(raw: string | null): AnalyticsConsentState {
 }
 
 export async function readAnalyticsConsent(): Promise<AnalyticsConsentState> {
+  if (Platform.OS === "ios") return "denied";
   if (cachedState) return cachedState;
   const startedRevision = revision;
   try {
@@ -34,12 +36,14 @@ export async function readAnalyticsConsent(): Promise<AnalyticsConsentState> {
 }
 
 export function getCachedAnalyticsConsent(): AnalyticsConsentState {
+  if (Platform.OS === "ios") return "denied";
   return cachedState ?? "undecided";
 }
 
 export async function writeAnalyticsConsent(
   state: Exclude<AnalyticsConsentState, "undecided">,
 ): Promise<boolean> {
+  if (Platform.OS === "ios") return state === "denied";
   const startedRevision = ++revision;
   if (state === "denied") {
     cachedState = state;

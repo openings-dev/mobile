@@ -12,7 +12,7 @@ separate from source configuration and unit tests.
 | Firebase Crashlytics | Same RNFirebase 26.3.3 SDK and shared initializer; Firebase app plugin and dynamic SPM linkage |
 | Firebase Remote Config | Same SDK/cache policy; separate `ios_force_update_enabled` and `ios_minimum_build_number` keys |
 | Sentry | Same sanitized error client and DSN; existing Expo plugin for source maps/native symbols; tracing stays disabled |
-| Mixpanel | Same public token, event allowlist and explicit consent flow |
+| Mixpanel | Disabled on iOS from 0.1.1 build 3 by owner decision on December 9; Android retains opt-in |
 | OneSignal | Same public app ID and explicit consent/permission flow; existing plugin generates APNs entitlement, background mode, NSE and app group |
 | App updates | Existing `expo-in-app-updates` StoreKit implementation; correct App Store destination and localized shared update screens |
 
@@ -209,3 +209,14 @@ acceptance; those remain gated by the real CI launch and artifact checks.
 ## Publication checks, November 17
 
 CI run 43934261426 rendered the search screen, but the smoke probe expected hidden navigation labels. The probe now recognizes the visible Search jobs and Stack / Technology controls as well as the country filter; blank screens still fail. Distribution identity and team are scoped to the app and extension targets instead of overriding dependency signing globally. Local Python and Fastlane regressions pass; a new signed archive and TestFlight acceptance remain unverified.
+
+## December 9, 2026 App Review correction
+
+The owner approved disabling Mixpanel on iOS after rejection under 5.1.2(i).
+iOS now refuses analytics initialization even with a configured token, treats
+legacy stored consent as denied, and exposes no analytics banner or menu control.
+Notification permission remains independent and available on a fresh install.
+Android retains its explicit opt-in implementation. Firebase Analytics collection
+is permanently deactivated in the iOS configuration, including IDFV collection;
+Remote Config, Crashlytics and Sentry diagnostics remain available.
+These changes require a new signed build and physical acceptance before resubmission.

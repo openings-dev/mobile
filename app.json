@@ -17,7 +17,9 @@
       "appleTeamId": "VD2G3CWSCR",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
-        "AppStoreID": "6834098510"
+        "AppStoreID": "6834098510",
+        "FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED": true,
+        "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED": false
       },
       "buildNumber": "1",
       "icon": {

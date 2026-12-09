@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import {
   disableAnalytics,
   enableAnalytics,
@@ -104,3 +106,7 @@ it("does not honor a queued enable after a newer withdrawal", async () => {
   expect(await second).toBe(false);
   expect(mockOptIn).not.toHaveBeenCalled();
 });
+
+const originalPlatform = Platform.OS;
+beforeEach(() => { Platform.OS = "android"; });
+afterEach(() => { Platform.OS = originalPlatform; });
