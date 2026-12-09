@@ -3113,7 +3113,7 @@ SPEC CHECKSUMS:
   jsonlogic: 006f892470384401b8ca5b5d8d4cdadb3a0d5c9b
   Mixpanel-swift: bd4957fb736069f0c1422df2f3d9f4641f2736c4
   MixpanelReactNative: 3a1d7a765e165b045ccb60553253bc1af9e3e5b4
-  MixpanelSwiftCommon: 6fc461403945422a2e1d0989d712c0db2c26ecdb
+  MixpanelSwiftCommon: bdd1cb66771ced04547045b007ba90694edc0f7f
   OneSignalXCFramework: 2b46c36b38528b65dce33ed9d83375f8c98bf40c
   RCTDeprecation: 96f68ebf33f8762466b01d57d6e873c4f30efb07
   RCTRequired: 166eed8ad6d8440e73e56d09a9090366609823d2
