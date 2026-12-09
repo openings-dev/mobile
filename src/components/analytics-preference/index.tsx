@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { useLocale } from "@/contexts/locale";
 import {
@@ -49,6 +49,8 @@ export function AnalyticsPreference(): React.ReactNode {
       setPending(false);
     }
   };
+
+  if (Platform.OS === "ios") return null;
 
   const copy = messages.analyticsConsent;
   return (

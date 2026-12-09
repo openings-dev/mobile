@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import { Mixpanel } from "mixpanel-react-native";
 
 import { setProductEventHandler } from "./product-events";
@@ -8,6 +10,7 @@ let generation = 0;
 let loadingGeneration = 0;
 
 export async function enableAnalytics(): Promise<boolean> {
+  if (Platform.OS === "ios") return false;
   const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
   if (!token) return false;
   if (client) return true;

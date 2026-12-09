@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { AnalyticsPreference } from "@/components/analytics-preference";
@@ -64,3 +66,7 @@ it("stops analytics immediately when denial cannot be persisted", async () => {
   expect(mockOptIn).toHaveBeenCalledTimes(1);
   write.mockRestore();
 });
+
+const originalPlatform = Platform.OS;
+beforeEach(() => { Platform.OS = "android"; });
+afterEach(() => { Platform.OS = originalPlatform; });

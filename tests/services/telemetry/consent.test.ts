@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
@@ -47,3 +49,7 @@ it("does not overwrite a newer denial with an older stored read", async () => {
   expect(await readAnalyticsConsent()).toBe("denied");
   read.mockRestore();
 });
+
+const originalPlatform = Platform.OS;
+beforeEach(() => { Platform.OS = "android"; });
+afterEach(() => { Platform.OS = originalPlatform; });

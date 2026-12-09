@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -55,3 +57,7 @@ describe("NotificationConsentPrompt", () => {
     expect(mockAccept).not.toHaveBeenCalled();
   });
 });
+
+const originalPlatform = Platform.OS;
+beforeEach(() => { Platform.OS = "android"; });
+afterEach(() => { Platform.OS = originalPlatform; });
