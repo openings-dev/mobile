@@ -42,6 +42,31 @@ class SimulatorSmokeTest(unittest.TestCase):
         self.assertIn("application terminated", error)
         self.assertIn("TimeoutExpired", (self.root / "build/ios-smoke/diagnostics-errors.txt").read_text())
 
+    def test_slow_initial_boot_has_a_bounded_ten_minute_budget(self):
+        def run(command, **options):
+            if "bootstatus" in command and options["timeout"] < 600:
+                raise subprocess.TimeoutExpired(command, options["timeout"])
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+        devices = '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-26-6":[{"name":"iPhone Test","udid":"synthetic-device","state":"Shutdown"}]}}'
+        with patch.object(smoke.subprocess, "run", side_effect=run), patch.object(smoke.subprocess, "check_output", side_effect=[devices, "test.example: 123\n"]), patch.object(smoke, "wait_for_interface") as interface, patch.object(smoke, "collect_diagnostics"):
+            smoke.run_smoke("test.example", self.app, self.root / "build")
+        interface.assert_called_once()
+
+    def test_boot_failure_is_preserved_and_never_launches_app(self):
+        failure = subprocess.TimeoutExpired(["xcrun", "simctl", "bootstatus"], 600)
+        def run(command, **options):
+            if "bootstatus" in command:
+                raise failure
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+        devices = '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-26-6":[{"name":"iPhone Test","udid":"synthetic-device","state":"Shutdown"}]}}'
+        with patch.object(smoke.subprocess, "run", side_effect=run), patch.object(smoke.subprocess, "check_output", return_value=devices) as output, patch.object(smoke, "collect_diagnostics") as diagnostics:
+            with self.assertRaises(subprocess.TimeoutExpired) as raised:
+                smoke.run_smoke("test.example", self.app, self.root / "build")
+        self.assertIs(raised.exception, failure)
+        output.assert_called_once()
+        diagnostics.assert_called_once()
+        self.assertIn("bootstatus", (self.root / "build/ios-smoke/failure.txt").read_text())
+
     def test_bundle_mismatch_is_rejected_without_running_commands(self):
         with patch.object(smoke.subprocess, "run") as run:
             with self.assertRaisesRegex(ValueError, "bundle identifier"):

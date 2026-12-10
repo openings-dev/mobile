@@ -74,19 +74,21 @@ def run_smoke(bundle_id, app_path, build_dir=Path("build")):
         raise ValueError("No available iPhone simulator")
     device = candidates[0]
     identifier = device["udid"]
-    if device["state"] != "Booted":
-        subprocess.run(["xcrun", "simctl", "boot", identifier], check=True, timeout=60)
-    subprocess.run(["xcrun", "simctl", "bootstatus", identifier, "-b"], check=True, timeout=180)
-    subprocess.run(["xcrun", "simctl", "install", identifier, str(app_path)], check=True, timeout=180)
     diagnostics = build_dir / "ios-smoke"
     diagnostics.mkdir(parents=True, exist_ok=True)
-    reader = build_dir.resolve() / "ios-screen-reader"
-    subprocess.run([
-        "xcrun", "swiftc", "-module-cache-path", str(build_dir.resolve() / "ios-screen-reader-cache"),
-        str(Path(__file__).with_name("read-ios-screen.swift")), "-o", str(reader),
-    ], check=True, timeout=180)
     started_at = time.time()
     try:
+        # A cold hosted simulator performs iOS data migration before SpringBoard.
+        # Keep that budget separate from the app's unchanged launch/readiness limits.
+        if device["state"] != "Booted":
+            subprocess.run(["xcrun", "simctl", "boot", identifier], check=True, timeout=60)
+        subprocess.run(["xcrun", "simctl", "bootstatus", identifier, "-b"], check=True, timeout=600)
+        subprocess.run(["xcrun", "simctl", "install", identifier, str(app_path)], check=True, timeout=180)
+        reader = build_dir.resolve() / "ios-screen-reader"
+        subprocess.run([
+            "xcrun", "swiftc", "-module-cache-path", str(build_dir.resolve() / "ios-screen-reader-cache"),
+            str(Path(__file__).with_name("read-ios-screen.swift")), "-o", str(reader),
+        ], check=True, timeout=180)
         launch = subprocess.check_output(["xcrun", "simctl", "launch", "--terminate-running-process", identifier, bundle_id], text=True, timeout=60)
         print(launch.strip(), flush=True)
         match = re.search(r": (\d+)\s*$", launch)
