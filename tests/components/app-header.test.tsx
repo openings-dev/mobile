@@ -43,6 +43,11 @@ function renderAppHeader(metrics: Metrics = DEFAULT_METRICS) {
   );
 }
 
+// Cold React Native/NativeWind rendering on hosted Intel Macs can exceed Jest's
+// five-second default. Keep assertions intact and allow the render to finish
+// before cleanup and the next test reset the shared consent mocks.
+jest.setTimeout(30_000);
+
 describe("AppHeader", () => {
   beforeEach(() => {
     jest.clearAllMocks();
