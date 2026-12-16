@@ -127,6 +127,17 @@ def android(folder, messages, allowed):
                      lambda path: path.write_bytes(run(*ANDROID, "exec-out", "screencap", "-p")))
 
 
+def preview_devices(available):
+    selected = []
+    for family, pattern in (("iPhone", r"iPhone (\d+) Pro Max"), ("iPad", r"iPad Pro 13-inch \(M(\d+)\)")):
+        supported = [(int(match[1]), row["deviceTypeIdentifier"]) for row in available
+                     if (match := re.fullmatch(pattern, row["name"])) and row.get("deviceTypeIdentifier")]
+        if not supported:
+            raise ValueError(f"No supported {family} simulator is installed")
+        selected.append((family, max(supported)[1]))
+    return selected
+
+
 def ios(folder, messages, allowed):
     app = ROOT / "build/ios-verify/Build/Products/Release-iphonesimulator/Openings.app"
     require_example_bundle((app / "main.jsbundle").read_bytes())
@@ -135,9 +146,9 @@ def ios(folder, messages, allowed):
     if (metadata["CFBundleIdentifier"] != BUNDLE or metadata["CFBundleShortVersionString"] != config["version"]
             or metadata["CFBundleVersion"] != config["ios"]["buildNumber"]):
         raise ValueError("The simulator app is not the current release candidate")
-    types = json.loads(run(*SIM, "list", "devicetypes", "--json"))["devicetypes"]
-    for device, name in (("iPhone", "iPhone 16 Pro Max"), ("iPad", "iPad Pro 13-inch")):
-        kind = next(row["identifier"] for row in types if row["name"].startswith(name))
+    devices = json.loads(run(*SIM, "list", "devices", "available", "--json"))["devices"]
+    available = [row for runtime, items in devices.items() if ".iOS-" in runtime for row in items]
+    for device, kind in preview_devices(available):
         udid = run(*SIM, "create", "Openings Preview " + device, kind).decode().strip()
         if not re.fullmatch(r"[0-9A-Fa-f-]{36}", udid):
             raise RuntimeError("Unexpected simulator identifier")

@@ -63,6 +63,14 @@ class StoreCaptureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.require_example_bundle(b"production bundle")
 
+    def test_prefers_latest_available_large_simulators(self):
+        available = [{"name": "iPhone 16 Pro Max", "deviceTypeIdentifier": "small"},
+                     {"name": "iPhone 18 Pro Max", "deviceTypeIdentifier": "large"},
+                     {"name": "iPad Pro 13-inch (M5)", "deviceTypeIdentifier": "tablet"}]
+        self.assertEqual(capture.preview_devices(available), [("iPhone", "large"), ("iPad", "tablet")])
+        with self.assertRaises(ValueError):
+            capture.preview_devices(available[:1])
+
     @patch("capture_store.time.sleep")
     def test_only_fictional_listings_are_captured_after_prompts_are_declined(self, _sleep):
         copy = {"analyticsConsent": {"decline": "Decline"}, "notificationConsent": {"decline": "Later"},
