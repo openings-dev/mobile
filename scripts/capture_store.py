@@ -5,6 +5,7 @@ match the selected locale's sample titles are retained for review.
 """
 
 import argparse
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -33,7 +34,13 @@ def run(*args, timeout=60):
 
 
 def validate_text(labels):
-    if any(UNSAFE.search(text) for text in labels):
+    for text in labels:
+        if not UNSAFE.search(text):
+            continue
+        # German medium dates have eight digits separated only by dots.
+        if re.fullmatch(r"\d{2}\.\d{2}\.\d{4}(?:, \d{2}:\d{2})?", text):
+            datetime.strptime(text, "%d.%m.%Y, %H:%M" if "," in text else "%d.%m.%Y")
+            continue
         raise ValueError("Review required before capturing this screen")
 
 
@@ -59,8 +66,14 @@ def require_example_bundle(data):
 
 
 def android_nodes():
-    run(*ANDROID, "shell", "uiautomator", "dump", "/sdcard/openings-screen.xml")
-    root = ET.fromstring(run(*ANDROID, "exec-out", "cat", "/sdcard/openings-screen.xml"))
+    path = "/sdcard/openings-screen.xml"
+    run(*ANDROID, "shell", "rm", "-f", path)
+    try:
+        run(*ANDROID, "shell", "uiautomator", "dump", path, timeout=15)
+        root = ET.fromstring(run(*ANDROID, "exec-out", "cat", path))
+    except (ET.ParseError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        # The foreground window may be changing. Retry through the bounded poll.
+        return
     for node in root.iter("node"):
         if node.get("package") != BUNDLE:
             continue
@@ -108,7 +121,8 @@ def capture_pair(folder, device, strings, example_jobs, nodes, tap, screenshot):
         elif selected in screen and strings["jobs"]["detailsTitle"] in screen:
             screenshot(folder / f"02-{device}-Details.png")
             return
-    raise RuntimeError(f"{device} did not display the expected localized screens")
+    stage = "list" if selected is None else "details"
+    raise RuntimeError(f"{device} {folder.name}: expected {stage}, found {len(screen)} labels")
 
 
 def android(folder, messages, allowed):
@@ -157,6 +171,7 @@ def ios(folder, messages, allowed):
             run(*SIM, "bootstatus", udid, "-b", timeout=600)
             run(*SIM, "install", udid, app, timeout=180)
             for locale, key in (("en-US", "en"), ("pt-BR", "pt-BR"), ("es-ES", "es")):
+                print(f"Capturing {device} {locale}", flush=True)
                 run(*SIM, "launch", "--terminate-running-process", udid, BUNDLE,
                     "-AppleLanguages", f'("{locale}")', "-AppleLocale", locale.replace("-", "_"))
                 capture_pair(folder / locale, device, messages[key], allowed[key], lambda: ios_nodes(udid),

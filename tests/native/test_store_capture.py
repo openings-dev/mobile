@@ -42,6 +42,31 @@ class StoreCaptureTest(unittest.TestCase):
         for ref in re.findall(r"uses: (\S+)", workflow):
             self.assertRegex(ref, r"@[a-f0-9]{40}$")
 
+    def test_android_emulator_reports_early_exit_and_uses_the_created_device(self):
+        workflow = (ROOT / ".github/workflows/store-previews.yml").read_text()
+        self.assertIn('export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"', workflow)
+        self.assertIn("emulator -list-avds", workflow)
+        self.assertIn("-gpu software", workflow)
+        self.assertNotIn("swiftshader_indirect", workflow)
+        self.assertIn('kill -0 "$pid"', workflow)
+        self.assertIn('tail -80 "$log"', workflow)
+        self.assertIn("sys.boot_completed", workflow)
+        self.assertNotIn("wait-for-device", workflow)
+
+    def test_german_dates_are_not_contact_numbers(self):
+        capture.validate_text(["16.12.2026", "16.12.2026, 12:15"])
+        for label in ("31.02.2026", "16.12.2026, 25:81", "16122026", "16.12.2026 44990000"):
+            with self.assertRaises(ValueError):
+                capture.validate_text([label])
+
+    @patch("capture_store.run")
+    def test_android_ignores_transient_dumps_and_never_reuses_old_xml(self, run):
+        run.side_effect = [b"", b"ERROR: null root node", b""]
+        self.assertEqual(list(capture.android_nodes()), [])
+        self.assertEqual(run.call_args_list[0].args[-3:], ("rm", "-f", "/sdcard/openings-screen.xml"))
+        run.side_effect = [b"", b"ok", b'<hierarchy><node package="dev.openings.mobile" bounds="[0,0][6,4]" text="QA"/></hierarchy>']
+        self.assertEqual(list(capture.android_nodes()), [("QA", (3, 2))])
+
     def test_capture_only_accepts_the_local_fictional_catalog(self):
         script = (ROOT / "scripts/capture_store.py").read_text()
         self.assertNotRegex(script, r"urlopen|https?://|first_page\(")
