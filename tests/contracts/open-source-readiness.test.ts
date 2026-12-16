@@ -27,11 +27,10 @@ describe("open-source readiness documentation", () => {
     expect(security).not.toMatch(/@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
   });
 
-  it("records the owner-selected source license separately from trademark rights", () => {
+  it("links to the shared contribution guide alongside the source license", () => {
     expect(license).toContain("MIT License");
     expect(license).toContain("Openings contributors");
     expect(manifest.license).toBe("MIT");
-    expect(contributing).toContain("Openings trademarks");
-    expect(contributing).toContain("font license notices");
+    expect(contributing).toContain("openings-dev/web/blob/main/docs/contributing/MOBILE.md");
   });
 });
