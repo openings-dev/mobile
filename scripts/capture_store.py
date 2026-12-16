@@ -141,9 +141,11 @@ def android(folder, messages, allowed):
                      lambda path: path.write_bytes(run(*ANDROID, "exec-out", "screencap", "-p")))
 
 
-def preview_devices(available):
+def preview_devices(available, requested=None):
     selected = []
     for family, pattern in (("iPhone", r"iPhone (\d+) Pro Max"), ("iPad", r"iPad Pro 13-inch \(M(\d+)\)")):
+        if requested and requested != family:
+            continue
         supported = [(int(match[1]), row["deviceTypeIdentifier"]) for row in available
                      if (match := re.fullmatch(pattern, row["name"])) and row.get("deviceTypeIdentifier")]
         if not supported:
@@ -152,7 +154,7 @@ def preview_devices(available):
     return selected
 
 
-def ios(folder, messages, allowed):
+def ios(folder, messages, allowed, requested):
     app = ROOT / "build/ios-verify/Build/Products/Release-iphonesimulator/Openings.app"
     require_example_bundle((app / "main.jsbundle").read_bytes())
     metadata = plistlib.loads((app / "Info.plist").read_bytes())
@@ -162,14 +164,14 @@ def ios(folder, messages, allowed):
         raise ValueError("The simulator app is not the current release candidate")
     devices = json.loads(run(*SIM, "list", "devices", "available", "--json"))["devices"]
     available = [row for runtime, items in devices.items() if ".iOS-" in runtime for row in items]
-    for device, kind in preview_devices(available):
+    for device, kind in preview_devices(available, requested):
         udid = run(*SIM, "create", "Openings Preview " + device, kind).decode().strip()
         if not re.fullmatch(r"[0-9A-Fa-f-]{36}", udid):
             raise RuntimeError("Unexpected simulator identifier")
         try:
             run(*SIM, "boot", udid)
-            run(*SIM, "bootstatus", udid, "-b", timeout=600)
-            run(*SIM, "install", udid, app, timeout=180)
+            run(*SIM, "bootstatus", udid, "-b", timeout=900)
+            run(*SIM, "install", udid, app, timeout=600)
             for locale, key in (("en-US", "en"), ("pt-BR", "pt-BR"), ("es-ES", "es")):
                 print(f"Capturing {device} {locale}", flush=True)
                 run(*SIM, "launch", "--terminate-running-process", udid, BUNDLE,
@@ -178,13 +180,20 @@ def ios(folder, messages, allowed):
                              lambda x, y: run("idb", "ui", "tap", "--udid", udid, str(x), str(y)),
                              lambda path: run(*SIM, "io", udid, "screenshot", path))
         finally:
-            run(*SIM, "delete", udid)
+            try:
+                run(*SIM, "delete", udid, timeout=180)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                print(f"Could not delete temporary {device} simulator before runner disposal")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=("android", "ios"))
-    platform = parser.parse_args().platform
+    parser.add_argument("--device", choices=("iPhone", "iPad"))
+    args = parser.parse_args()
+    platform = args.platform
+    if (platform == "ios") != bool(args.device):
+        parser.error("Select a single device for iOS only")
     target = ROOT / "build/store-previews" / platform
     if target.exists():
         raise SystemExit("Review and move existing previews before capturing again")
@@ -194,9 +203,13 @@ if __name__ == "__main__":
     current = example_titles()
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         stage = Path(tmp) / platform
-        (android if platform == "android" else ios)(stage, strings, current)
+        if platform == "android":
+            android(stage, strings, current)
+        else:
+            ios(stage, strings, current, args.device)
         captures = list(stage.rglob("*.png"))
-        if len(captures) != 12 or any(path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n" for path in captures):
-            raise ValueError("Expected twelve complete PNG previews")
+        expected = 12 if platform == "android" else 6
+        if len(captures) != expected or any(path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n" for path in captures):
+            raise ValueError(f"Expected {expected} complete PNG previews")
         stage.rename(target)
     print(f"Captured {len(list(target.rglob('*.png')))} screenshots for local review")

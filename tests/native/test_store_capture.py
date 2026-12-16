@@ -88,6 +88,15 @@ class StoreCaptureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.require_example_bundle(b"production bundle")
 
+    def test_ios_captures_each_family_independently(self):
+        available = [{"name": "iPhone 18 Pro Max", "deviceTypeIdentifier": "large"}]
+        self.assertEqual(capture.preview_devices(available, "iPhone"), [("iPhone", "large")])
+        with self.assertRaises(ValueError):
+            capture.preview_devices(available, "iPad")
+        workflow = (ROOT / ".github/workflows/ios-store-previews.yml").read_text()
+        for guard in ("fail-fast: false", "device: [iPhone, iPad]", "--device", "ios-store-previews-${{ matrix.device }}"):
+            self.assertIn(guard, workflow)
+
     def test_prefers_latest_available_large_simulators(self):
         available = [{"name": "iPhone 16 Pro Max", "deviceTypeIdentifier": "small"},
                      {"name": "iPhone 18 Pro Max", "deviceTypeIdentifier": "large"},
