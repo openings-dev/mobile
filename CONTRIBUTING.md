@@ -30,3 +30,7 @@ to commit. Contributors cannot access or exercise official publishing credential
 Changes should preserve the app's focused Jobs, Communities and Authors experience,
 accessibility, localization and privacy-first telemetry behavior. Explain user-facing
 behavior changes and add regression coverage for fixes.
+
+## Redistribution
+
+The MIT license covers the source code. Forks need permission to use Openings trademarks as their own. Keep the Figtree and Geist Mono font license notices with redistributed fonts.

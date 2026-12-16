@@ -25,16 +25,18 @@ const privileged = [
 ];
 
 describe("configuration boundary", () => {
-  const inventory = read("docs/security/configuration_inventory.md");
   const envExample = read(".env.example");
   const readme = read("README.md");
   const ci = read(".github/workflows/ci.yml");
   const internal = read(".github/workflows/android-internal.yml");
   const androidGradle = read("android/app/build.gradle");
 
-  it("classifies every public-client and privileged configuration name", () => {
-    for (const name of [...publicClient, ...privileged]) expect(inventory).toContain(`\`${name}\``);
-    expect(inventory).toContain("extractable from the installed application");
+  it("keeps privileged values out of the example environment and contributor CI", () => {
+    for (const name of privileged) {
+      expect(ci).not.toContain(name);
+      expect(envExample).not.toMatch(new RegExp(`^(?:EXPO_PUBLIC_)?${name}=.+$`, "m"));
+      expect(envExample).not.toContain(`EXPO_PUBLIC_${name}=`);
+    }
   });
 
   it("keeps public client inputs out of ordinary contributor CI", () => {
