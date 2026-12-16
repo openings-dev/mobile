@@ -1,0 +1,38 @@
+{
+  "en": [
+    { "title": "React Native Developer", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Backend Engineer, Go", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Data Engineer", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Frontend Developer, Vue.js", "companyName": "Kitevio Demo", "role": "frontend" }
+  ],
+  "pt-BR": [
+    { "title": "Desenvolvedor(a) React Native", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Desenvolvedor(a) Backend em Go", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Engenheiro(a) de Dados", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Desenvolvedor(a) Frontend Vue.js", "companyName": "Kitevio Demo", "role": "frontend" }
+  ],
+  "es": [
+    { "title": "Desarrollador/a de React Native", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Desarrollador/a backend en Go", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Ingeniero/a de datos", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Desarrollador/a frontend con Vue.js", "companyName": "Kitevio Demo", "role": "frontend" }
+  ],
+  "it": [
+    { "title": "Sviluppatore React Native", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Sviluppatore backend in Go", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Ingegnere dei dati", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Sviluppatore frontend Vue.js", "companyName": "Kitevio Demo", "role": "frontend" }
+  ],
+  "fr": [
+    { "title": "Développeur React Native", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Développeur backend Go", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Ingénieur de données", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Développeur frontend Vue.js", "companyName": "Kitevio Demo", "role": "frontend" }
+  ],
+  "de": [
+    { "title": "React-Native-Entwickler (m/w/d)", "companyName": "Luniva Demo", "role": "mobile" },
+    { "title": "Backend-Entwickler Go (m/w/d)", "companyName": "Quillora Demo", "role": "backend" },
+    { "title": "Data Engineer (m/w/d)", "companyName": "Plumora Demo", "role": "data" },
+    { "title": "Frontend-Entwickler Vue.js (m/w/d)", "companyName": "Kitevio Demo", "role": "frontend" }
+  ]
+}

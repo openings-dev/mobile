@@ -27,6 +27,8 @@ jobs:
       - name: Install mobile dependencies
         run: npm ci --prefix mobile
       - name: Check the store preview safeguards
-        run: python3 -B mobile/tests/native/test_store_capture.py
+        run: |
+          python3 -B mobile/tests/native/test_store_capture.py
+          node --test mobile/tests/native/store-preview-isolation.test.cjs
       - name: Check mobile
         run: npm run check --prefix mobile

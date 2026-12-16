@@ -33,11 +33,20 @@ jobs:
       - name: Check capture rules and install locked packages
         run: |
           python3 -B tests/native/test_store_capture.py
-          npm ci --include=dev
+          node --test tests/native/store-preview-isolation.test.cjs
+          npm ci --include=dev --no-audit --no-fund
+      - name: Reserve space for the emulator image
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc
+          df -h /
       - name: Build a self-contained emulator APK
+        env:
+          OPENINGS_STORE_PREVIEW: android
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleStorePreview -PopeningsStorePreview -PreactNativeArchitectures=x86_64
-      - name: Run the app in a fresh emulator and capture the live catalog
+      - name: Run the app in a fresh emulator and capture sample listings
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
@@ -51,6 +60,11 @@ jobs:
           timeout 240 bash -c 'until adb -s emulator-5554 shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
           adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
           adb -s emulator-5554 shell wm dismiss-keyguard
+          adb -s emulator-5554 shell settings put global window_animation_scale 0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0
+          adb -s emulator-5554 shell svc wifi disable
+          adb -s emulator-5554 shell svc data disable
           adb -s emulator-5554 install android/app/build/outputs/apk/storePreview/app-storePreview.apk
           python3 -B scripts/capture_store.py android
       - name: Keep PNGs for visual review for one day
