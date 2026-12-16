@@ -103,8 +103,8 @@ android {
         applicationId 'dev.openings.mobile'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "1").toInteger()
-        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.1.0"
+        versionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "13").toInteger()
+        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.1.11"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -129,6 +129,14 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+        }
+        // Bundle production JavaScript for a disposable emulator without distribution keys.
+        if (project.hasProperty("openingsStorePreview")) {
+            storePreview {
+                debuggable false
+                signingConfig signingConfigs.debug
+                matchingFallbacks = ["release"]
+            }
         }
         release {
             if (hasReleaseSigning) {

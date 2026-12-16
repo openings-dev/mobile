@@ -1,0 +1,1 @@
+Consulta los datos básicos de cada oferta y abre la publicación original en GitHub para ver los detalles. Las ofertas guardadas se actualizan con el catálogo. También puedes solicitar que se retire una oferta desde su ficha.
