@@ -14,6 +14,10 @@ jobs:
   capture:
     if: github.repository == 'openings-dev/mobile' && github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
     timeout-minutes: 90
     env:
       COCOAPODS_DISABLE_STATS: 'true'
@@ -67,14 +71,16 @@ jobs:
           test ! -f "$app/embedded.mobileprovision"
           codesign --force --deep --sign - --timestamp=none "$app"
           codesign --verify --deep --strict "$app"
-      - name: Capture fictional jobs on disposable iPhone and iPad simulators
+      - name: Capture fictional jobs on a disposable simulator
+        env:
+          DEVICE: ${{ matrix.device }}
         run: |
           cd "$RUNNER_TEMP/ios-store-preview"
-          python3 -B scripts/capture_store.py ios
+          python3 -B scripts/capture_store.py ios --device "$DEVICE"
       - name: Preserve only screenshots for review
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: ios-store-previews
+          name: ios-store-previews-${{ matrix.device }}
           path: ${{ runner.temp }}/ios-store-preview/build/store-previews/ios/**/*.png
           if-no-files-found: error
           retention-days: 1
