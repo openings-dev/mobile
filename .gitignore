@@ -50,3 +50,5 @@ expo-env.d.ts
 # Python helper caches
 __pycache__/
 ios/Openings/GoogleService-Info.plist
+
+/docs/superpowers/
