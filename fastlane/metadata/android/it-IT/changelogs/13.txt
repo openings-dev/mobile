@@ -1,0 +1,1 @@
+Consulta le informazioni essenziali di ogni offerta e apri la pubblicazione originale su GitHub per i dettagli. Le offerte salvate si aggiornano insieme al catalogo. Puoi anche richiedere la rimozione di un’offerta dalla sua scheda.

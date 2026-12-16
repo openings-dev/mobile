@@ -26,5 +26,7 @@ jobs:
           node-version: "24"
       - name: Install mobile dependencies
         run: npm ci --prefix mobile
+      - name: Check the store preview safeguards
+        run: python3 -B mobile/tests/native/test_store_capture.py
       - name: Check mobile
         run: npm run check --prefix mobile

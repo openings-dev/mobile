@@ -1,0 +1,1 @@
+Jedes Stellenangebot zeigt die wichtigsten Angaben und verlinkt die Details auf GitHub. Gespeicherte Stellen werden zusammen mit dem Katalog aktualisiert. Du kannst direkt beim jeweiligen Angebot um dessen Entfernung bitten.

@@ -1,0 +1,181 @@
+"""Capture the actual Jobs and Details screens. No image editing or store upload.
+
+Android runs only on the dedicated GitHub runner. On macOS, run
+`python3 scripts/capture_store.py ios` after `bundle exec fastlane ios verify`.
+The iOS capture uses local idb and creates two temporary simulators.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import subprocess
+import tempfile
+import time
+from urllib.request import urlopen
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = "dev.openings.mobile"
+API = "https://raw.githubusercontent.com/openings-dev/data-pipeline/main/snapshots/opportunities/"
+ANDROID = ["adb", "-s", "emulator-5554"]
+SIM = ["xcrun", "simctl"]
+UNSAFE = re.compile(
+    r"[$€£¥]|\b(?:salary|sal[áa]rio|salaire|gehalt|stipendio|remuneração|usd|brl|eur|gbp)\b"
+    r"|\w+@[\w.-]+\.\w+|(?:\d[ ().+-]*){8,}|\b\d+[.,]?\d*\s*(?:k|mil)\b",
+    re.IGNORECASE,
+)
+
+
+def run(*args, timeout=60):
+    return subprocess.check_output(args, cwd=ROOT, timeout=timeout)
+
+
+def validate_text(labels):
+    if any(UNSAFE.search(text) for text in labels):
+        raise ValueError("Review required before capturing this screen")
+
+
+def titles(items):
+    if not items or any(
+        job.get("factualVersion") != 1 or job.get("issueState") != "open"
+        or job.get("sourceType") != "github-issue" or job.get("publicationHold")
+        or "salary" in job or not job.get("title")
+        for job in items
+    ):
+        raise ValueError("The public catalog is not ready for captures")
+    result = {job["title"] for job in items}
+    validate_text(result)
+    return result
+
+
+def public_json(path):
+    with urlopen(API + path, timeout=20) as response:
+        if response.geturl() != API + path:
+            raise ValueError("Unexpected catalog redirect")
+        return json.load(response)
+
+
+def first_page():
+    manifest = public_json("api/manifest.json")
+    page = public_json("api/pages/page-0001.json")
+    if manifest["schemaVersion"] != 6 or page["generatedAt"] != manifest["generatedAt"]:
+        raise ValueError("Catalog changed during capture")
+    return titles(page["items"])
+
+
+def android_nodes():
+    run(*ANDROID, "shell", "uiautomator", "dump", "/sdcard/openings-screen.xml")
+    root = ET.fromstring(run(*ANDROID, "exec-out", "cat", "/sdcard/openings-screen.xml"))
+    for node in root.iter("node"):
+        if node.get("package") != BUNDLE:
+            continue
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+        for label in [node.get("content-desc"), node.get("text")]:
+            if label and x1 < x2 and y1 < y2:
+                yield label.strip(), ((x1 + x2) // 2, (y1 + y2) // 2)
+
+
+def ios_nodes(udid):
+    nodes = json.loads(run("idb", "ui", "describe-all", "--json", "--udid", udid))
+    for node in nodes:
+        label, frame = node.get("AXLabel"), node.get("frame")
+        if label and frame and frame["width"] > 0 and frame["height"] > 0:
+            yield label.strip(), tuple(int(frame[a] + frame[b] / 2) for a, b in (("x", "width"), ("y", "height")))
+
+
+def capture_pair(folder, device, strings, current_titles, nodes, tap, screenshot):
+    folder.mkdir(parents=True, exist_ok=True)
+    prefix = strings["jobs"]["viewDetails"] + ": "
+    decline = {strings[key]["decline"] for key in ("analyticsConsent", "notificationConsent")}
+    selected = None
+    stable = None
+    for _ in range(36):
+        time.sleep(2)
+        screen = dict(nodes())
+        dismissed = decline.intersection(screen)
+        if dismissed:
+            tap(*screen[next(iter(dismissed))])
+            stable = None
+            continue
+        if not screen or screen != stable:
+            stable = screen
+            continue
+        validate_text(screen)
+        if selected is None:
+            cards = [(label[len(prefix):], point) for label, point in screen.items() if label.startswith(prefix)]
+            if not cards:
+                continue
+            if any(title not in current_titles for title, _ in cards):
+                raise ValueError("Visible listings do not match the factual catalog")
+            selected, point = min(cards, key=lambda card: card[1][1])
+            screenshot(folder / f"01-{device}-Jobs.png")
+            tap(*point)
+        elif selected in screen and strings["jobs"]["detailsTitle"] in screen:
+            screenshot(folder / f"02-{device}-Details.png")
+            return
+    raise RuntimeError(f"{device} did not display the expected localized screens")
+
+
+def android(folder, messages, allowed):
+    if os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise RuntimeError("Android capture requires a fresh hosted runner")
+    for locale, key in (("en-US", "en"), ("pt-BR", "pt-BR"), ("es-ES", "es"), ("fr-FR", "fr"), ("de-DE", "de"), ("it-IT", "it")):
+        run(*ANDROID, "shell", "am", "force-stop", BUNDLE)
+        run(*ANDROID, "shell", "cmd", "locale", "set-app-locales", BUNDLE, "--user", "0", "--locales", locale)
+        run(*ANDROID, "shell", "am", "start", "-W", "-n", BUNDLE + "/.MainActivity")
+        capture_pair(folder / locale, "Phone", messages[key], allowed, android_nodes,
+                     lambda x, y: run(*ANDROID, "shell", "input", "tap", str(x), str(y)),
+                     lambda path: path.write_bytes(run(*ANDROID, "exec-out", "screencap", "-p")))
+
+
+def ios(folder, messages, allowed):
+    app = ROOT / "build/ios-verify/Build/Products/Release-iphonesimulator/Openings.app"
+    metadata = plistlib.loads((app / "Info.plist").read_bytes())
+    config = json.loads((ROOT / "app.json").read_text())["expo"]
+    if (metadata["CFBundleIdentifier"] != BUNDLE or metadata["CFBundleShortVersionString"] != config["version"]
+            or metadata["CFBundleVersion"] != config["ios"]["buildNumber"]):
+        raise ValueError("The simulator app is not the current release candidate")
+    types = json.loads(run(*SIM, "list", "devicetypes", "--json"))["devicetypes"]
+    for device, name in (("iPhone", "iPhone 16 Pro Max"), ("iPad", "iPad Pro 13-inch")):
+        kind = next(row["identifier"] for row in types if row["name"].startswith(name))
+        udid = run(*SIM, "create", "Openings Preview " + device, kind).decode().strip()
+        if not re.fullmatch(r"[0-9A-Fa-f-]{36}", udid):
+            raise RuntimeError("Unexpected simulator identifier")
+        try:
+            run(*SIM, "boot", udid)
+            run(*SIM, "bootstatus", udid, "-b", timeout=600)
+            run(*SIM, "install", udid, app, timeout=180)
+            for locale, key in (("en-US", "en"), ("pt-BR", "pt-BR"), ("es-ES", "es")):
+                run(*SIM, "launch", "--terminate-running-process", udid, BUNDLE,
+                    "-AppleLanguages", f'("{locale}")', "-AppleLocale", locale.replace("-", "_"))
+                capture_pair(folder / locale, device, messages[key], allowed, lambda: ios_nodes(udid),
+                             lambda x, y: run("idb", "ui", "tap", "--udid", udid, str(x), str(y)),
+                             lambda path: run(*SIM, "io", udid, "screenshot", path))
+        finally:
+            run(*SIM, "delete", udid)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("platform", choices=("android", "ios"))
+    platform = parser.parse_args().platform
+    target = ROOT / "build/store-previews" / platform
+    if target.exists():
+        raise SystemExit("Review and move existing previews before capturing again")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    strings = json.loads(run("node", "--input-type=module", "-e",
+                             "import {messages} from './src/i18n/messages.ts'; console.log(JSON.stringify(messages))"))
+    current = first_page()
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        stage = Path(tmp) / platform
+        (android if platform == "android" else ios)(stage, strings, current)
+        captures = list(stage.rglob("*.png"))
+        if len(captures) != 12 or any(path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n" for path in captures):
+            raise ValueError("Expected twelve complete PNG previews")
+        if first_page() != current:
+            raise ValueError("Catalog changed during capture")
+        stage.rename(target)
+    print(f"Captured {len(list(target.rglob('*.png')))} screenshots for local review")

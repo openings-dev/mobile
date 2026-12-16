@@ -1,0 +1,62 @@
+name: Capture Android store previews
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-store-previews
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.repository == 'openings-dev/mobile' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Check capture rules and install locked packages
+        run: |
+          python3 -B tests/native/test_store_capture.py
+          npm ci --include=dev
+      - name: Build a self-contained emulator APK
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleStorePreview -PopeningsStorePreview -PreactNativeArchitectures=x86_64
+      - name: Run the app in a fresh emulator and capture the live catalog
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "$image" emulator
+          echo no | avdmanager create avd --name openings --package "$image" --device pixel_6
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          emulator -avd openings -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true' EXIT
+          timeout 180 adb -s emulator-5554 wait-for-device
+          timeout 240 bash -c 'until adb -s emulator-5554 shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
+          adb -s emulator-5554 shell wm dismiss-keyguard
+          adb -s emulator-5554 install android/app/build/outputs/apk/storePreview/app-storePreview.apk
+          python3 -B scripts/capture_store.py android
+      - name: Keep PNGs for visual review for one day
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: android-store-previews
+          path: build/store-previews/android/**/*.png
+          if-no-files-found: error
+          retention-days: 1

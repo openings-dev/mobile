@@ -1,6 +1,6 @@
 {
   "name": "@openingshq/mobile",
-  "version": "0.1.1",
+  "version": "0.1.11",
   "description": "Private Expo application for Openings on iOS and Android.",
   "license": "MIT",
   "private": true,
