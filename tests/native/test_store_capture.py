@@ -42,22 +42,37 @@ class StoreCaptureTest(unittest.TestCase):
         for ref in re.findall(r"uses: (\S+)", workflow):
             self.assertRegex(ref, r"@[a-f0-9]{40}$")
 
-    def test_capture_requires_live_factual_titles_and_safe_labels(self):
-        job = {"title": "Android Engineer", "factualVersion": 1, "issueState": "open", "sourceType": "github-issue"}
-        self.assertEqual(capture.titles([job]), {"Android Engineer"})
-        for change in ({"publicationHold": True}, {"salary": {}}, {"issueState": "closed"},
-                       {"title": "Android Engineer $9k"}, {"factualVersion": 0}):
-            with self.assertRaises(ValueError):
-                capture.titles([{**job, **change}])
-        with self.assertRaises(ValueError):
-            capture.titles([])
+    def test_capture_only_accepts_the_local_fictional_catalog(self):
+        script = (ROOT / "scripts/capture_store.py").read_text()
+        self.assertNotRegex(script, r"urlopen|https?://|first_page\(")
+        fixtures = capture.example_titles()
+        self.assertEqual(set(fixtures), {"en", "pt-BR", "es", "de", "fr", "it"})
+        self.assertIn("Desenvolvedor(a) React Native", fixtures["pt-BR"])
+        self.assertNotIn("React Native Developer", fixtures["pt-BR"])
+        self.assertTrue(all(len(titles) == 4 for titles in fixtures.values()))
         for label in ("USD 9999", "contact@example.net", "Salário", "+55 11 99999-9999"):
             with self.assertRaises(ValueError):
                 capture.validate_text([label])
 
+    def test_android_preview_requires_the_dedicated_build_and_saved_bundle_marker(self):
+        workflow = (ROOT / ".github/workflows/store-previews.yml").read_text()
+        self.assertIn("OPENINGS_STORE_PREVIEW: android", workflow)
+        self.assertIn("store-preview-isolation.test.cjs", workflow)
+        self.assertNotIn("live catalog", workflow)
+        capture.require_example_bundle(b"metadata Luniva Demo offline")
+        with self.assertRaises(ValueError):
+            capture.require_example_bundle(b"production bundle")
+
+    def test_prefers_latest_available_large_simulators(self):
+        available = [{"name": "iPhone 16 Pro Max", "deviceTypeIdentifier": "small"},
+                     {"name": "iPhone 18 Pro Max", "deviceTypeIdentifier": "large"},
+                     {"name": "iPad Pro 13-inch (M5)", "deviceTypeIdentifier": "tablet"}]
+        self.assertEqual(capture.preview_devices(available), [("iPhone", "large"), ("iPad", "tablet")])
+        with self.assertRaises(ValueError):
+            capture.preview_devices(available[:1])
 
     @patch("capture_store.time.sleep")
-    def test_only_current_listings_are_captured_after_prompts_are_declined(self, _sleep):
+    def test_only_fictional_listings_are_captured_after_prompts_are_declined(self, _sleep):
         copy = {"analyticsConsent": {"decline": "Decline"}, "notificationConsent": {"decline": "Later"},
                 "jobs": {"viewDetails": "View", "detailsTitle": "Details"}}
         listing = {"View: QA": (5, 5)}
