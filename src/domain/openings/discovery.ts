@@ -25,7 +25,6 @@ export function createDefaultJobFilters(): JobFilters {
     query: "",
     region: "all",
     repository: "all",
-    salaryOnly: false,
     savedOnly: false,
     seniority: [],
     sort: "newest",
@@ -37,14 +36,6 @@ export function createDefaultJobFilters(): JobFilters {
 
 function intersects(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
-}
-
-function annualSalary(item: Opportunity): number {
-  const value = item.salary?.max ?? item.salary?.min ?? 0;
-  if (!item.salary) return 0;
-  if (item.salary.period === "hour") return value * 2080;
-  if (item.salary.period === "month") return value * 12;
-  return value;
 }
 
 export function filterAndSortJobs(
@@ -64,7 +55,6 @@ export function filterAndSortJobs(
       const haystack = normalizeDiscoveryText(
         [
           item.title,
-          item.excerpt,
           item.companyName,
           item.repository,
           item.community.name,
@@ -72,7 +62,7 @@ export function filterAndSortJobs(
           item.author.handle,
           item.jobLocation?.displayText,
           ...item.tags,
-          ...(taxonomy?.technologies ?? []),
+          ...Object.values(taxonomy ?? {}).flat(),
         ]
           .filter(Boolean)
           .join(" "),
@@ -104,7 +94,6 @@ export function filterAndSortJobs(
         intersects(filters.employmentTypes, taxonomy?.employmentTypes ?? []) &&
         intersects(filters.languages, taxonomy?.languages ?? []) &&
         (filters.freshnessDays === null || freshnessAge <= filters.freshnessDays) &&
-        (!filters.salaryOnly || Boolean(item.salary)) &&
         (!filters.savedOnly || Boolean(local.savedIds?.has(item.id))) &&
         (!filters.newOnly ||
           Boolean(
@@ -120,9 +109,6 @@ export function filterAndSortJobs(
       }
       if (filters.sort === "updated") {
         return Date.parse(right.updatedAt) - Date.parse(left.updatedAt);
-      }
-      if (filters.sort === "salary") {
-        return annualSalary(right) - annualSalary(left);
       }
       return Date.parse(right.createdAt) - Date.parse(left.createdAt);
     });

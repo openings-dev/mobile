@@ -2,29 +2,10 @@ import {
   buildOpportunityCardPresentation,
   formatOpportunityTag,
   formatVisibleResultRange,
-  plainTextExcerpt,
 } from "@/domain/openings/presentation";
 import { makeOpportunity } from "../fixtures/openings";
 
 describe("opportunity presentation", () => {
-  it("turns noisy source Markdown into a compact readable excerpt", () => {
-    expect(plainTextExcerpt(`
-      ## About the role
-      Build **native** experiences with [React Native](https://reactnative.dev).
-
-      - Own the UI
-      - Ship safely
-    `)).toBe(
-      "About the role Build native experiences with React Native. Own the UI Ship safely",
-    );
-  });
-
-  it("removes headings that follow source HTML metadata", () => {
-    expect(plainTextExcerpt(
-      "<!-- collected from GitHub --> ## Nossa empresa\nTrabalhe com **tecnologia**.",
-    )).toBe("Nossa empresa Trabalhe com tecnologia.");
-  });
-
   it("orders structured card metadata and reports overflow without duplicates", () => {
     const item = makeOpportunity("presentation", {
       tags: ["remote", "typescript", "React Native", "product"],

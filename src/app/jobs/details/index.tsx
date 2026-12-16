@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { MapPin, WalletCards } from "lucide-react-native";
+import { MapPin } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,11 +18,9 @@ import { useOpeningsCatalog } from "@/contexts/openings-catalog";
 import { useAppTheme } from "@/contexts/theme";
 import { buildOpportunityConfidence } from "@/domain/opportunity-confidence";
 import { findSimilarJobs } from "@/domain/openings/discovery";
-import { formatSalary } from "@/domain/openings/formatting";
 import {
   buildOpportunityCardPresentation,
   formatOpportunityTag,
-  plainTextExcerpt,
   type OpportunityCardTagCategory,
 } from "@/domain/openings/presentation";
 import {
@@ -115,11 +113,9 @@ export function JobDetailsScreen({ id }: JobDetailsScreenProps): React.ReactNode
     );
   }
 
-  const salary = formatSalary(item.salary, locale);
   const similar = findSimilarJobs(item, catalog.opportunities, 3);
   const presentation = buildOpportunityCardPresentation(item, 12);
   const confidence = buildOpportunityConfidence(item, catalog.status);
-  const description = plainTextExcerpt(item.description) || messages.jobs.noDescription;
   const communityName = item.community.name || item.repository;
   const canonicalUrl = `https://openings.dev${buildJobRoute(item.id)}`;
 
@@ -204,60 +200,39 @@ export function JobDetailsScreen({ id }: JobDetailsScreenProps): React.ReactNode
           >
             {item.title}
           </Text>
-          <View className="flex-row flex-wrap items-center gap-3 border-y border-line py-16">
-            {salary ? (
-              <View className="flex-row items-center gap-2">
-                <WalletCards
-                  accessibilityElementsHidden
-                  color={theme.colors["positive-foreground"]}
-                  size={17}
-                  strokeWidth={1.8}
-                />
-                <Text className="font-body text-label font-semibold text-foreground">
-                  {salary}
-                </Text>
-              </View>
-            ) : null}
-            {presentation.workModel ? (
-              <View className="min-h-7 justify-center rounded-pill bg-positive px-3">
-                <Text className="font-body text-metadata font-medium text-positive-foreground">
-                  {formatOpportunityTag(presentation.workModel, locale)}
-                </Text>
-              </View>
-            ) : null}
-            {item.jobLocation?.displayText ? (
-              <View className="min-w-0 flex-row items-center gap-2">
-                <MapPin
-                  accessibilityElementsHidden
-                  color={theme.colors["muted-foreground"]}
-                  size={17}
-                  strokeWidth={1.8}
-                />
-                <Text className="min-w-0 flex-1 font-body text-label text-muted-foreground">
-                  {item.jobLocation.displayText}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          {item.companyName ? (
+            <Text className="font-body text-product-body font-semibold text-muted-foreground">
+              {item.companyName}
+            </Text>
+          ) : null}
+          {presentation.workModel || item.jobLocation?.displayText ? (
+            <View className="flex-row flex-wrap items-center gap-3 border-y border-line py-16">
+              {presentation.workModel ? (
+                <View className="min-h-7 justify-center rounded-pill bg-positive px-3">
+                  <Text className="font-body text-metadata font-medium text-positive-foreground">
+                    {formatOpportunityTag(presentation.workModel, locale)}
+                  </Text>
+                </View>
+              ) : null}
+              {item.jobLocation?.displayText ? (
+                <View className="min-w-0 flex-row items-center gap-2">
+                  <MapPin
+                    accessibilityElementsHidden
+                    color={theme.colors["muted-foreground"]}
+                    size={17}
+                    strokeWidth={1.8}
+                  />
+                  <Text className="min-w-0 flex-1 font-body text-label text-muted-foreground">
+                    {item.jobLocation.displayText}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
 
-        <Text
-          className="mx-16 font-body text-product-body leading-7 text-foreground"
-          selectable
-        >
-          {description}
-        </Text>
-
-        <DataConfidenceCard
-          copy={messages.jobs.dataConfidence}
-          item={item}
-          locale={locale}
-          onOpenSource={(url) => void openHttpsUrl(url)}
-          summary={confidence}
-        />
-
         {presentation.supportingTags.length > 0 ? (
-          <View className="mx-16 flex-row flex-wrap gap-2 border-t border-line pt-6">
+          <View className="mx-16 flex-row flex-wrap gap-2">
             {presentation.supportingTags.map((tag) => (
               <View
                 className={detailTagClasses(tag.category)}
@@ -270,6 +245,24 @@ export function JobDetailsScreen({ id }: JobDetailsScreenProps): React.ReactNode
             ))}
           </View>
         ) : null}
+
+        <DataConfidenceCard
+          copy={messages.jobs.dataConfidence}
+          item={item}
+          locale={locale}
+          onOpenSource={(url) => void openHttpsUrl(url)}
+          summary={confidence}
+        />
+
+        <Pressable
+          accessibilityRole="button"
+          className="mx-16 min-h-11 justify-center rounded-control border border-line px-16 py-3"
+          onPress={() => setReportVisible(true)}
+        >
+          <Text className="font-body text-label font-medium text-primary-deep">
+            {messages.safety.reportTitle}
+          </Text>
+        </Pressable>
 
         {similar.length > 0 ? (
           <View className="gap-3 border-t border-line pt-6">
@@ -330,7 +323,7 @@ export function JobDetailsScreen({ id }: JobDetailsScreenProps): React.ReactNode
           trackProductEvent("Job Saved", { jobId: item.id, savedCount: savedCountBucket(nextCount) });
         }}
       />
-      {reportVisible ? <JobReport canonicalUrl={canonicalUrl} sourceUrl={item.url} title={item.title} onClose={() => setReportVisible(false)} /> : null}
+      {reportVisible ? <JobReport canonicalUrl={canonicalUrl} sourceUrl={item.url} jobId={item.id} onClose={() => setReportVisible(false)} /> : null}
     </SafeAreaView>
   );
 }

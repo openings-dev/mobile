@@ -51,7 +51,7 @@ function changedFilter(
 ): { dimension: TelemetryFilterDimension; value: string } | null {
   const scalar: readonly [keyof JobFilters, TelemetryFilterDimension][] = [
     ["country", "country"], ["region", "region"], ["repository", "community"],
-    ["freshnessDays", "freshness"], ["salaryOnly", "salary"],
+    ["freshnessDays", "freshness"],
   ];
   for (const [key, dimension] of scalar) {
     if (previous[key] !== next[key]) return { dimension, value: String(next[key] ?? "all") };

@@ -131,7 +131,6 @@ export interface FoundationMessages {
       description: string;
       fields: {
         location: string;
-        salary: string;
         seniority: string;
         workModel: string;
       };
@@ -164,7 +163,6 @@ export interface FoundationMessages {
     };
     newBadge: string;
     newOnly: string;
-    noDescription: string;
     oldest: string;
     olderBadge: string;
     actions: string;
@@ -174,8 +172,6 @@ export interface FoundationMessages {
     regions: string;
     reportProblem: string;
     repositories: string;
-    salary: string;
-    salaryOnly: string;
     save: string;
     savedOnly: string;
     searchPlaceholder: string;
@@ -217,7 +213,6 @@ export interface FoundationMessages {
       stackSelected: string;
       updatedAt: string;
       updatedHours: string;
-      withSalary: string;
     };
     workModels: string;
   };

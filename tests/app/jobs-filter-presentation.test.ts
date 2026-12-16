@@ -33,12 +33,11 @@ describe("Jobs filter presentation", () => {
   });
 
   it("toggles boolean and freshness discovery shortcuts", () => {
-    const salary = toggleDiscoveryShortcut(createDefaultJobFilters(), "salary");
-    const saved = toggleDiscoveryShortcut(salary, "saved");
+    const saved = toggleDiscoveryShortcut(createDefaultJobFilters(), "saved");
     const fresh = toggleDiscoveryShortcut(saved, "freshness-90");
     const recent = toggleDiscoveryShortcut(fresh, "new");
 
-    expect(recent.salaryOnly).toBe(true);
+    expect(recent).not.toHaveProperty("salaryOnly");
     expect(recent.savedOnly).toBe(true);
     expect(recent.freshnessDays).toBe(90);
     expect(recent.newOnly).toBe(true);
@@ -51,7 +50,6 @@ describe("Jobs filter presentation", () => {
       authors: ["octocat", "hubot"],
       country: "Brazil",
       freshnessDays: 7,
-      salaryOnly: true,
       technologies: ["react"],
     };
     const items = getActiveJobFilters(filters);
@@ -62,7 +60,6 @@ describe("Jobs filter presentation", () => {
       "author:hubot",
       "technology:react",
       "freshness:7",
-      "salary:true",
     ]);
 
     const withoutOctocat = removeActiveJobFilter(

@@ -1,3 +1,4 @@
+import { indexedOpportunity } from "./indexed-opportunity";
 import type {
   CommunitiesPayload,
   CommunityStatus,
@@ -7,7 +8,6 @@ import type {
   OpportunityLocation,
   OpportunityPage,
   OpportunityPerson,
-  OpportunitySalary,
   OpportunitySource,
   OpportunityTaxonomy,
   SnapshotManifest,
@@ -40,10 +40,6 @@ function hasOptionalString(record: Record<string, unknown>, key: string): boolea
   return record[key] === undefined || isString(record[key]);
 }
 
-function hasOptionalNumber(record: Record<string, unknown>, key: string): boolean {
-  return record[key] === undefined || isFiniteNumber(record[key]);
-}
-
 function isHttpsUrl(value: unknown): value is string {
   if (!isString(value)) return false;
   try {
@@ -59,7 +55,7 @@ function isPerson(value: unknown): value is OpportunityPerson {
     isString(value.id) &&
     isString(value.name) &&
     isString(value.handle) &&
-    (value.avatarUrl === null || isHttpsUrl(value.avatarUrl))
+    (value.avatarUrl === null || value.avatarUrl === "" || isHttpsUrl(value.avatarUrl))
   );
 }
 
@@ -104,16 +100,6 @@ function isTaxonomy(value: unknown): value is OpportunityTaxonomy {
   );
 }
 
-function isSalary(value: unknown): value is OpportunitySalary {
-  return (
-    isRecord(value) &&
-    isString(value.currency) &&
-    (value.period === "hour" || value.period === "month" || value.period === "year") &&
-    hasOptionalNumber(value, "min") &&
-    hasOptionalNumber(value, "max")
-  );
-}
-
 function isSource(value: unknown): value is OpportunitySource {
   return (
     isRecord(value) &&
@@ -140,7 +126,7 @@ function isFreshness(value: unknown): boolean {
 function isDataProvenance(value: unknown): boolean {
   if (!isRecord(value)) return false;
   const allowed = new Set(["declared", "inferred", "unknown"]);
-  return ["location", "salary", "seniority", "workModel"].every((key) =>
+  return ["location", "seniority", "workModel"].every((key) =>
     allowed.has(value[key] as string),
   );
 }
@@ -172,7 +158,6 @@ function isOpportunity(value: unknown): value is Opportunity {
     isPerson(value.author) &&
     isCommunity(value.community) &&
     hasOptionalString(value, "companyName") &&
-    (value.salary === undefined || isSalary(value.salary)) &&
     isString(value.createdAt) &&
     isString(value.updatedAt) &&
     isHttpsUrl(value.url) &&
@@ -233,13 +218,17 @@ export function parseManifest(value: unknown): SnapshotManifest {
   return value as unknown as SnapshotManifest;
 }
 
-export function parseOpportunityPage(value: unknown): OpportunityPage {
+export function parseOpportunityPage(
+  value: unknown,
+  expectedCount?: number,
+): OpportunityPage {
   if (
     !isRecord(value) ||
     !isString(value.generatedAt) ||
     !isStringArray(value.ids) ||
     !Array.isArray(value.items) ||
     !value.items.every(isOpportunity) ||
+    (expectedCount !== undefined && value.items.length !== expectedCount) ||
     !(value.nextPage === null ||
       (isString(value.nextPage) && isSafeSnapshotPath(value.nextPage))) ||
     !isFiniteNumber(value.page) ||
@@ -247,10 +236,15 @@ export function parseOpportunityPage(value: unknown): OpportunityPage {
   ) {
     throw new Error("Invalid opportunity page payload");
   }
+  const { ids } = value;
+  if (ids.length !== value.items.length || value.items.some((item, index) => item.id !== ids[index])) {
+    throw new Error("Invalid opportunity page identifiers");
+  }
+  const items = value.items.map(indexedOpportunity).filter((item) => item !== null);
   return {
     generatedAt: value.generatedAt,
-    ids: value.ids,
-    items: value.items.map((item) => ({ ...item, sources: item.sources ?? [] })),
+    ids: items.map(({ id }) => id),
+    items,
     nextPage: value.nextPage,
     page: value.page,
     pageSize: value.pageSize,

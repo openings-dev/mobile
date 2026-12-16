@@ -1,3 +1,4 @@
+import { safeFact } from "@/domain/openings/indexed-opportunity";
 import type { JobFilters } from "@/domain/openings/types";
 
 const WEB_DISCOVERY_URL = "https://openings.dev/";
@@ -25,9 +26,9 @@ export function buildWebDiscoveryUrl(filters: JobFilters): string {
   if (filters.freshnessDays !== null) {
     params.set("freshness", String(filters.freshnessDays));
   }
-  if (filters.salaryOnly) params.set("salary", "true");
-  if (filters.query.trim()) params.set("search", filters.query.trim());
-  if (filters.sort !== "newest") params.set("sort", filters.sort);
+  const search = safeFact(filters.query);
+  if (search) params.set("search", search);
+  if (filters.sort === "oldest" || filters.sort === "updated") params.set("sort", filters.sort);
 
   const query = params.toString();
   return query ? `${WEB_DISCOVERY_URL}?${query}` : WEB_DISCOVERY_URL;

@@ -14,8 +14,6 @@ export function makeOpportunity(
       url: "https://github.com/openings-dev/jobs",
     },
     createdAt: "2026-09-01T12:00:00Z",
-    description: "Build the product natively.",
-    excerpt: "Build the product natively.",
     id,
     issueState: "open",
     jobLocation: {

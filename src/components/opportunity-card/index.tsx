@@ -5,18 +5,16 @@ import {
   CalendarDays,
   GitBranch,
   MapPin,
-  WalletCards,
 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import { EntityAvatar } from "@/components/entity-avatar";
 import { useLocale } from "@/contexts/locale";
 import { useAppTheme } from "@/contexts/theme";
-import { formatDate, formatSalary } from "@/domain/openings/formatting";
+import { formatDate } from "@/domain/openings/formatting";
 import {
   buildOpportunityCardPresentation,
   formatOpportunityTag,
-  plainTextExcerpt,
   type OpportunityCardTagCategory,
 } from "@/domain/openings/presentation";
 import type { Opportunity } from "@/domain/openings/types";
@@ -58,10 +56,8 @@ function tagTextClasses(category: OpportunityCardTagCategory): string {
 export function OpportunityCard({ item, ...props }: OpportunityCardProps): React.ReactNode {
   const { locale, messages } = useLocale();
   const { theme } = useAppTheme();
-  const salary = formatSalary(item.salary, locale);
   const date = formatDate(item.createdAt, locale);
   const location = item.jobLocation?.displayText;
-  const excerpt = plainTextExcerpt(item.excerpt || item.description);
   const presentation = buildOpportunityCardPresentation(item);
   const communityName = item.community.name || item.repository;
   const sourceLabel = messages.jobs.sourcesCount.replace(
@@ -193,30 +189,9 @@ export function OpportunityCard({ item, ...props }: OpportunityCardProps): React
         >
           {item.title}
         </Text>
-        {excerpt ? (
-          <Text
-            className="font-body text-product-body leading-5 text-muted-foreground"
-            numberOfLines={2}
-          >
-            {excerpt}
-          </Text>
-        ) : null}
       </View>
 
       <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-        {salary ? (
-          <View className="flex-row items-center gap-1.5">
-            <WalletCards
-              accessibilityElementsHidden
-              size={16}
-              strokeWidth={1.8}
-              color={theme.colors["positive-foreground"]}
-            />
-            <Text className="font-body text-label font-semibold text-foreground">
-              {salary}
-            </Text>
-          </View>
-        ) : null}
         {presentation.workModel ? (
           <View className="min-h-6 justify-center rounded-pill bg-positive px-3">
             <Text className="font-body text-metadata font-medium text-positive-foreground">

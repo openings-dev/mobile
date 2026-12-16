@@ -63,6 +63,14 @@ describe("localized messages", () => {
     }
   });
 
+  it.each(SUPPORTED_LOCALES)("offers a removal request using only the listing ID in %s", (locale) => {
+    const copy = messagesModule.messages[locale];
+    expect(copy.safety.reportTitle).toBeTruthy();
+    expect(copy.safety.emailSubject).toContain("{id}");
+    expect(copy.safety.emailSubject).not.toContain("{title}");
+    expect(JSON.stringify(copy.jobs)).not.toMatch(/salary|sal[áa]rio|gehalt|salaire|stipendio/i);
+  });
+
   it("provides complete Android update copy", () => {
     const messages = moduleContract.messages as Record<
       string,

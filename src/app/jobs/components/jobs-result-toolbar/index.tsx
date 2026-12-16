@@ -65,7 +65,6 @@ export function JobsResultToolbar({
     { label: messages.common.sortRecent, value: "newest" },
     { label: messages.jobs.oldest, value: "oldest" },
     { label: messages.jobs.updatedSort, value: "updated" },
-    { label: messages.jobs.salary, value: "salary" },
   ];
   const selectedSort = sortOptions.find(({ value }) => value === filters.sort)
     ?? sortOptions[0];

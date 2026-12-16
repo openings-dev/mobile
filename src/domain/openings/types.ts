@@ -34,13 +34,6 @@ export interface OpportunityTaxonomy {
   workModels: string[];
 }
 
-export interface OpportunitySalary {
-  currency: string;
-  max?: number;
-  min?: number;
-  period: "hour" | "month" | "year";
-}
-
 export interface OpportunitySource {
   community: OpportunityCommunity;
   createdAt: string;
@@ -60,13 +53,10 @@ export interface Opportunity {
   createdAt: string;
   dataProvenance?: {
     location: "declared" | "inferred" | "unknown";
-    salary: "declared" | "inferred" | "unknown";
     seniority: "declared" | "inferred" | "unknown";
     workModel: "declared" | "inferred" | "unknown";
   };
   deduplication?: { sourceCount: number };
-  description: string;
-  excerpt: string;
   freshness?: {
     ageDays: number;
     publishedAt: string;
@@ -78,11 +68,8 @@ export interface Opportunity {
   region?: string;
   repository: string;
   repositoryUrl: string;
-  salary?: OpportunitySalary;
   sourceId?: string;
   sources: OpportunitySource[];
-  sourceTags?: string[];
-  sourceType?: string;
   tags: string[];
   taxonomy?: OpportunityTaxonomy;
   title: string;
@@ -171,7 +158,7 @@ export interface AuthorSummary {
   region?: string;
 }
 
-export type JobSort = "newest" | "oldest" | "updated" | "salary";
+export type JobSort = "newest" | "oldest" | "updated";
 
 export interface JobFilters {
   areas: string[];
@@ -184,7 +171,6 @@ export interface JobFilters {
   query: string;
   region: string;
   repository: string;
-  salaryOnly: boolean;
   savedOnly: boolean;
   seniority: string[];
   sort: JobSort;

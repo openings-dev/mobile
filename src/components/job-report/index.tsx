@@ -7,11 +7,11 @@ interface JobReportProps {
   canonicalUrl: string;
   onClose: () => void;
   sourceUrl: string;
-  title: string;
+  jobId: string;
 }
 const SUPPORT_EMAIL = "support@openings.dev";
 
-export function JobReport({ canonicalUrl, onClose, sourceUrl, title }: JobReportProps): React.ReactNode {
+export function JobReport({ canonicalUrl, onClose, sourceUrl, jobId }: JobReportProps): React.ReactNode {
   const { messages } = useLocale();
   const copy = messages.safety;
   const [failed, setFailed] = useState(false);
@@ -19,7 +19,7 @@ export function JobReport({ canonicalUrl, onClose, sourceUrl, title }: JobReport
   const openDraft = async () => {
     setPending(true);
     setFailed(false);
-    const subject = copy.emailSubject.replace("{title}", title);
+    const subject = copy.emailSubject.replace("{id}", jobId);
     const body = `${copy.emailBody}\n\n\n${copy.listingReference}: ${canonicalUrl}\n${copy.originalReference}: ${sourceUrl}`;
     try {
       await Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);

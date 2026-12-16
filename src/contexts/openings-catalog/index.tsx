@@ -49,16 +49,22 @@ export function OpeningsCatalogProvider({
   }>({ items: [], loadedPages: 0, totalPages: 0 });
   const [metadata, setMetadata] = useState<CatalogMetadata | null>(null);
   const query = useQuery({
-    queryKey: ["openings", "catalog"],
+    queryKey: ["openings", "catalog", "facts-v1"],
     queryFn: ({ signal }) =>
       loadOpeningsCatalog({
-        onMetadata: setMetadata,
+        onMetadata: (next) => {
+          setProgress({ items: [], loadedPages: 0, totalPages: next.manifest.pages.length });
+          setMetadata(next);
+        },
         onProgress: setProgress,
         signal,
       }),
     staleTime: 5 * 60 * 1000,
   });
-  const catalog = query.data;
+  // A new manifest invalidates the previous generation, even if a later page fails.
+  const catalog = metadata && query.data?.manifest.generatedAt !== metadata.manifest.generatedAt
+    ? undefined
+    : query.data;
   const manifest: SnapshotManifest | undefined = catalog?.manifest ?? metadata?.manifest;
   const sourceOpportunities = catalog?.opportunities ?? progress.items;
   const opportunities = useMemo(
@@ -98,15 +104,15 @@ export function OpeningsCatalogProvider({
       error: query.error instanceof Error ? query.error : null,
       generatedAt: manifest?.generatedAt ?? null,
       isIncremental:
-        query.isPending && progress.items.length > 0 && progress.loadedPages < progress.totalPages,
-      isLoading: !hydrated || (query.isPending && progress.items.length === 0),
+        !catalog && query.isFetching && progress.items.length > 0 && progress.loadedPages < progress.totalPages,
+      isLoading: !hydrated || (!catalog && query.isFetching && progress.items.length === 0),
       isRefreshing: query.isFetching && !query.isPending,
       loadedPages: catalog ? manifest?.pages.length ?? 0 : progress.loadedPages,
       opportunities,
       refresh,
       status: catalog?.status ?? metadata?.status ?? null,
       totalPages: manifest?.pages.length ?? progress.totalPages,
-      totalResults: !hydrated || blockedHandles.size > 0 ? opportunities.length : manifest?.totals.openOpportunities ?? opportunities.length,
+      totalResults: catalog || !hydrated || blockedHandles.size > 0 ? opportunities.length : manifest?.totals.openOpportunities ?? opportunities.length,
     }),
     [blockedHandles, hydrated, catalog, communities, manifest, metadata, opportunities, progress, query.error, query.isFetching, query.isPending, refresh],
   );

@@ -5,7 +5,7 @@ Openings raccoglie annunci pubblici dai repository delle community GitHub in un'
 CON OPENINGS PUOI
 
 • Scoprire lavori tecnologici dalle community pubbliche di GitHub
-• Filtrare per località, modalità di lavoro, seniority, tecnologia, tipo di impiego, data, stipendio e community
+• Filtrare per località, modalità di lavoro, seniority, tecnologia, tipo di impiego, data e community
 • Consultare dettagli, informazioni sulla fonte e contesto di pubblicazione
 • Salvare le opportunità interessanti localmente sul dispositivo
 • Esplorare community attive e autori collegati agli annunci

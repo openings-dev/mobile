@@ -93,8 +93,6 @@ function activeLabel(
   const workspace = messages.jobs.workspace;
 
   switch (filter.kind) {
-    case "salary":
-      return workspace.withSalary;
     case "saved":
       return workspace.savedJobs;
     case "new":
@@ -104,7 +102,6 @@ function activeLabel(
     case "sort":
       return {
         oldest: messages.jobs.oldest,
-        salary: messages.jobs.salary,
         updated: messages.jobs.updatedSort,
       }[filter.value] ?? filter.value;
     case "technology-match":

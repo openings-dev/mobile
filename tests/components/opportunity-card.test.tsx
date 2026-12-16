@@ -19,17 +19,18 @@ describe("OpportunityCard", () => {
   });
 
   it("matches the responsive web card's information hierarchy", async () => {
-    const item = makeOpportunity("rich-card", {
+    const item = {
+      ...makeOpportunity("rich-card"),
       deduplication: { sourceCount: 3 },
       excerpt: "Build **native** experiences for a public community.",
       freshness: {
         ageDays: 45,
         publishedAt: "2026-07-18T12:00:00Z",
-        status: "stale",
+        status: "stale" as const,
       },
       salary: { currency: "USD", max: 110, min: 60, period: "hour" },
       tags: ["remote", "senior", "react-native", "typescript", "product"],
-    });
+    };
     const screen = await render(
       <LocaleProvider>
         <ThemeProvider>
@@ -49,14 +50,12 @@ describe("OpportunityCard", () => {
     expect(screen.getByText("Older listing")).toBeTruthy();
     expect(screen.getByText("3 sources")).toBeTruthy();
     expect(screen.getByText("Senior React Native Engineer").props.numberOfLines).toBe(3);
-    expect(screen.getByText(
-      "Build native experiences for a public community.",
-    ).props.numberOfLines).toBe(2);
+    expect(screen.queryByText(/Build .*experiences/)).toBeNull();
     expect(screen.getByLabelText("Save job").props.accessibilityState).toEqual({
       selected: false,
     });
     expect(JSON.stringify(screen.toJSON())).toContain("RNSVGSvgView");
-    expect(screen.getByText("$60 – $110 / hour")).toBeTruthy();
+    expect(screen.queryByText(/\$60/)).toBeNull();
     expect(screen.getByText("Remote")).toBeTruthy();
     expect(screen.getByText("São Paulo · Remote")).toBeTruthy();
     expect(screen.getByText("Senior")).toBeTruthy();

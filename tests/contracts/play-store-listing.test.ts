@@ -22,18 +22,22 @@ describe("Google Play store listing", () => {
     expect(shortDescription.length).toBeLessThanOrEqual(80);
     expect(fullDescription.length).toBeGreaterThan(0);
     expect(fullDescription.length).toBeLessThanOrEqual(4000);
+    expect(fullDescription).not.toMatch(/salary|sal[áa]rio|gehalt|salaire|stipendio/i);
     expect(changelog.length).toBeGreaterThan(0);
     expect(changelog.length).toBeLessThanOrEqual(500);
   });
 
-  it.each(LOCALES)("provides six localized phone screenshots for %s", (locale) => {
+  it.each(LOCALES)("keeps only the community and author previews for %s", (locale) => {
     const directory = path.join(
       METADATA_ROOT,
       locale,
       "images/phoneScreenshots",
     );
 
-    for (let index = 1; index <= 6; index += 1) {
+    for (const index of [1, 2, 3, 4]) {
+      expect(existsSync(path.join(directory, `${index}.png`))).toBe(false);
+    }
+    for (const index of [5, 6]) {
       expect(existsSync(path.join(directory, `${index}.png`))).toBe(true);
     }
   });

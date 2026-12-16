@@ -88,8 +88,6 @@ function shortcutSelected(
       return filters.areas.includes("data-ai");
     case "devops":
       return filters.areas.includes("devops-sre");
-    case "salary":
-      return filters.salaryOnly;
     case "saved":
       return filters.savedOnly;
     case "new":
@@ -134,7 +132,6 @@ export function JobsFilterModal({
     ["react", "React"],
     ["data-ai", workspace.dataAi],
     ["devops", workspace.devops],
-    ["salary", workspace.withSalary],
     ["freshness-7", workspace.lastDays.replace("{days}", "7")],
     ["freshness-30", workspace.lastDays.replace("{days}", "30")],
     ["freshness-90", workspace.lastDays.replace("{days}", "90")],

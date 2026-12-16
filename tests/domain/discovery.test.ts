@@ -25,8 +25,6 @@ function makeOpportunity(
       url: "https://github.com/openings-dev/jobs",
     },
     createdAt: "2026-09-01T12:00:00Z",
-    description: "Native mobile product",
-    excerpt: "Native mobile product",
     id,
     issueState: "open",
     jobLocation: {

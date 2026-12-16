@@ -12,6 +12,7 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/README.md
 fastlane/screenshots/
+fastlane/metadata/android/*/images/phoneScreenshots/
 fastlane/test_output/
 *.apk
 *.aab

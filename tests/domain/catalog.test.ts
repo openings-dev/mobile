@@ -28,6 +28,8 @@ const opportunity = {
   excerpt: "Build a native product.",
   id: "gh_123",
   issueState: "open",
+  factualVersion: 1,
+  sourceType: "github-issue",
   jobLocation: {
     country: "Brazil",
     countryCode: "BR",
@@ -102,6 +104,68 @@ describe("Openings public snapshot validation", () => {
     expect(() =>
       parseOpportunityPage({ ...page, items: [{ ...opportunity, title: 12 }] }),
     ).toThrow("opportunity page");
+  });
+
+  it("keeps only facts and canonical source references even with legacy fields", () => {
+    const [item] = parseOpportunityPage({
+      generatedAt: opportunity.createdAt,
+      ids: [opportunity.id],
+      items: [{
+        ...opportunity,
+        description: "PRIVATE original body",
+        excerpt: "PRIVATE excerpt",
+        salary: { currency: "BRL", min: 1000, period: "month" },
+        companyName: "private@example.org",
+        sourceTitle: "PRIVATE source title",
+        author: { ...person, email: "private@example.org" },
+        tags: ["react-native", "R$ 15000", "WhatsApp +55 (11) 99999-2222"],
+        sources: [{ ...opportunity.sources[0], notes: "PRIVATE copy" }],
+        dataProvenance: {
+          location: "declared", salary: "inferred", seniority: "declared", workModel: "unknown",
+        },
+      }],
+      nextPage: null,
+      page: 1,
+      pageSize: 20,
+    }).items;
+
+    expect(item?.url).toBe(opportunity.url);
+    expect(item?.sources[0]?.url).toBe(opportunity.url);
+    expect(item?.author.handle).toBe("alice");
+    expect(item?.tags).toEqual(["react-native"]);
+    expect(item?.dataProvenance?.location).toBe("declared");
+    expect(JSON.stringify(item)).not.toMatch(/private|salary|description|excerpt|99999|15000/i);
+  });
+
+  it("withholds closed records, unsafe destinations and contact or pay in titles", () => {
+    const items = [
+      { ...opportunity, id: "ok" },
+      { ...opportunity, id: "closed", issueState: "closed" },
+      { ...opportunity, id: "held", publicationHold: true },
+      { ...opportunity, id: "old", factualVersion: undefined },
+      { ...opportunity, id: "unmarked", sourceType: undefined },
+      { ...opportunity, id: "contact", title: "Engineer hiring@example.org" },
+      { ...opportunity, id: "payment", title: "Developer USD 20k" },
+      { ...opportunity, id: "localized-pay", title: "[50tr] Mobile engineer" },
+      { ...opportunity, id: "sponsored", sourceType: "sponsored" },
+      { ...opportunity, id: "invalid", url: "https://github.com/another/jobs/issues/1" },
+      { ...opportunity, id: "link", url: "https://github.com.invalid/a/b/issues/12" },
+    ];
+    const page = parseOpportunityPage({
+      generatedAt: opportunity.createdAt, ids: items.map(({ id }) => id), items,
+      nextPage: null, page: 1, pageSize: 20,
+    });
+    expect(page.items.map(({ id }) => id)).toEqual(["ok"]);
+  });
+
+  it("normalizes an unavailable author avatar without discarding a page", () => {
+    const page = parseOpportunityPage({
+      generatedAt: opportunity.createdAt,
+      ids: [opportunity.id],
+      items: [{ ...opportunity, author: { ...person, handle: "unknown", avatarUrl: "" } }],
+      nextPage: null, page: 1, pageSize: 20,
+    });
+    expect(page.items[0]?.author.avatarUrl).toBeNull();
   });
 
   it("validates community directory data", () => {

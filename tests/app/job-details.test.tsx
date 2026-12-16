@@ -19,7 +19,7 @@ describe("JobDetailsScreen", () => {
     mockPush.mockClear();
     const markViewed = jest.fn();
     jest.mocked(useCandidateState).mockReturnValue({ dismissNewMatches: jest.fn(), hydrated: true, isSaved: () => false, markViewed, newMatchesDismissedAt: null, previousVisitAt: null, savedIds: new Set(), toggleSaved: jest.fn(), viewedIds: new Set() });
-    jest.mocked(useOpeningsCatalog).mockReturnValue({ communities: [], error: null, generatedAt: null, isIncremental: false, isLoading: false, isRefreshing: false, loadedPages: 1, opportunities: [makeOpportunity("gh_123", { dataProvenance: { location: "declared", salary: "unknown", seniority: "inferred", workModel: "declared" } })], refresh: jest.fn(), status: null, totalPages: 1, totalResults: 1 });
+    jest.mocked(useOpeningsCatalog).mockReturnValue({ communities: [], error: null, generatedAt: null, isIncremental: false, isLoading: false, isRefreshing: false, loadedPages: 1, opportunities: [makeOpportunity("gh_123", { dataProvenance: { location: "declared", seniority: "inferred", workModel: "declared" } })], refresh: jest.fn(), status: null, totalPages: 1, totalResults: 1 });
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
     const screen = await render(<LocaleProvider><ThemeProvider><BlockedAuthorsProvider><JobDetailsScreen id="gh_123" /></BlockedAuthorsProvider></ThemeProvider></LocaleProvider>);
@@ -27,8 +27,12 @@ describe("JobDetailsScreen", () => {
     expect(screen.getByText("Senior React Native Engineer")).toBeTruthy();
     expect(screen.getByText("React Native")).toBeTruthy();
     expect(screen.getByText("Data confidence")).toBeTruthy();
+    expect(screen.queryByText("Build the product natively.")).toBeNull();
+    expect(screen.queryByText("Salary")).toBeNull();
     expect(screen.getAllByText("Declared in source")).toHaveLength(2);
-    expect(screen.queryByText("Report a problem")).toBeNull();
+    await fireEvent.press(screen.getByText("Report or request removal"));
+    expect(await screen.findByText("support@openings.dev")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Close"));
     await waitFor(() => expect(markViewed).toHaveBeenCalledWith("gh_123"));
     await fireEvent.press(screen.getByLabelText("Show jobs from Openings"));
     expect(mockPush).toHaveBeenLastCalledWith("/communities/openings-dev/jobs");
@@ -40,7 +44,9 @@ describe("JobDetailsScreen", () => {
     const dismiss0 = screen.getByTestId("job-detail-action-sheet").props.onDismiss;
     await fireEvent.press(screen.getByText("Share job"));
     await act(async () => dismiss0());
-    expect(Share.share).toHaveBeenCalled();
+    expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Senior React Native Engineer\nhttps://openings.dev/jobs/gh_123",
+    }));
     await fireEvent.press(screen.getByText("Actions"));
     const dismiss1 = screen.getByTestId("job-detail-action-sheet").props.onDismiss;
     await fireEvent.press(screen.getByText("Report a problem"));

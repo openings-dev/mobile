@@ -31,6 +31,8 @@ function opportunity(id: string) {
     excerpt: "Description",
     id,
     issueState: "open",
+    factualVersion: 1,
+    sourceType: "github-issue",
     repository: "openings-dev/jobs",
     repositoryUrl: "https://github.com/openings-dev/jobs",
     sources: [],
@@ -102,6 +104,25 @@ describe("Openings catalog service", () => {
     expect(metadata).toHaveBeenCalledWith(
       expect.objectContaining({ manifest: expect.objectContaining({ schemaVersion: 6 }) }),
     );
+  });
+
+  it("does not publish pages cached from a previous catalog generation", async () => {
+    const onProgress = jest.fn();
+    const fetcher = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("manifest.json")) return response(manifest);
+      if (url.endsWith("communities.json")) return response({ generatedAt: manifest.generatedAt, items: [] });
+      if (url.endsWith("status.json")) return response({
+        generatedAt: manifest.generatedAt, items: [],
+        totals: { communities: 0, errors: 0, healthy: 0, noOpenings: 0 },
+      });
+      return response({
+        generatedAt: "2026-08-01T12:00:00Z", ids: ["1"], items: [opportunity("1")],
+        nextPage: null, page: 1, pageSize: 1,
+      });
+    });
+    await expect(loadOpeningsCatalog({ batchSize: 1, fetcher, onProgress })).rejects.toThrow("manifest");
+    expect(onProgress).not.toHaveBeenCalled();
   });
 
   it("rejects HTTP failures instead of returning partial success", async () => {

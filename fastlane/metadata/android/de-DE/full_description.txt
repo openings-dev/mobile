@@ -5,7 +5,7 @@ Openings bündelt öffentliche Stellenanzeigen aus GitHub-Community-Repositories
 MIT OPENINGS KANNST DU
 
 • Tech-Jobs aus öffentlichen GitHub-Communitys entdecken
-• Nach Ort, Arbeitsmodell, Erfahrungsstufe, Technologie, Beschäftigungsart, Aktualität, Gehalt und Community filtern
+• Nach Ort, Arbeitsmodell, Erfahrungsstufe, Technologie, Beschäftigungsart, Aktualität und Community filtern
 • Details, Quellenangaben und Veröffentlichungskontext prüfen
 • Interessante Stellen lokal auf deinem Gerät speichern
 • Aktive Communitys und die Autoren hinter öffentlichen Anzeigen erkunden

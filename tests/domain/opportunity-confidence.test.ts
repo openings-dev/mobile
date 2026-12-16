@@ -18,7 +18,6 @@ describe("buildOpportunityConfidence", () => {
         ...base,
         dataProvenance: {
           location: "declared",
-          salary: "unknown",
           seniority: "inferred",
           workModel: "declared",
         },
@@ -55,11 +54,10 @@ describe("buildOpportunityConfidence", () => {
     expect(summary).toEqual({
       fields: [
         { field: "location", provenance: "declared" },
-        { field: "salary", provenance: "unknown" },
         { field: "seniority", provenance: "inferred" },
         { field: "workModel", provenance: "declared" },
       ],
-      incomplete: true,
+      incomplete: false,
       lastVerifiedAt: "2026-09-01T18:00:00Z",
       sourceCount: 2,
       stale: true,

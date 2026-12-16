@@ -5,7 +5,7 @@ O Openings reúne vagas públicas de repositórios de comunidades no GitHub em u
 COM O OPENINGS VOCÊ PODE
 
 • Descobrir vagas de tecnologia publicadas por comunidades no GitHub
-• Filtrar por localização, modelo de trabalho, senioridade, tecnologia, tipo de contrato, período, salário e comunidade
+• Filtrar por localização, modelo de trabalho, senioridade, tecnologia, tipo de contrato, período e comunidade
 • Consultar detalhes, informações da fonte e contexto de publicação
 • Salvar oportunidades interessantes localmente no seu dispositivo
 • Explorar comunidades ativas e autores ligados às publicações
