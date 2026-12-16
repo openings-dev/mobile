@@ -2,7 +2,6 @@ import type { Opportunity } from "@/domain/openings/types";
 
 export type OpportunityConfidenceFieldName =
   | "location"
-  | "salary"
   | "seniority"
   | "workModel";
 export type OpportunityConfidenceProvenance =
@@ -32,7 +31,6 @@ interface VerificationStatus {
 
 const CONFIDENCE_FIELDS: OpportunityConfidenceFieldName[] = [
   "location",
-  "salary",
   "seniority",
   "workModel",
 ];
@@ -81,8 +79,7 @@ export function buildOpportunityConfidence(
   const stale = item.freshness?.status === "stale";
   const unknownCriticalField = fields.some(
     ({ field, provenance }) =>
-      (field === "location" || field === "salary") &&
-      provenance === "unknown",
+      field === "location" && provenance === "unknown",
   );
 
   return {

@@ -9,15 +9,23 @@ describe("buildWebDiscoveryUrl", () => {
       freshnessDays: 30,
       query: "frontend",
       salaryOnly: true,
-      sort: "salary" as const,
+      sort: "updated" as const,
       technologies: ["react"],
       workModels: ["remote"],
     };
 
     expect(buildWebDiscoveryUrl(filters)).toBe(
-      "https://openings.dev/?country=Brazil&workModels=remote&technologies=react&freshness=30&salary=true&search=frontend&sort=salary",
+      "https://openings.dev/?country=Brazil&workModels=remote&technologies=react&freshness=30&search=frontend&sort=updated",
     );
   });
+
+  it.each(["job@example.org", "USD 20k", "WhatsApp +55 11 99999-0000"])(
+    "omits contact details and pay terms from shared searches",
+    (query) => {
+      expect(buildWebDiscoveryUrl({ ...createDefaultJobFilters(), query, country: "Brazil" }))
+        .toBe("https://openings.dev/?country=Brazil");
+    },
+  );
 
   it("never shares device-local candidate filters", () => {
     const url = buildWebDiscoveryUrl({

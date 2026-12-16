@@ -24,7 +24,7 @@ it("filters cached catalog before hydration, restores saved listings without cha
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   const source = Object.freeze([makeOpportunity("saved")]);
   const cache = { opportunities: source, communities: { items: [makeCommunity("openings-dev/jobs", { opportunitiesCount: 1 })] }, manifest: { pages: [], totals: { openOpportunities: 1 } } };
-  client.setQueryData(["openings", "catalog"], cache);
+  client.setQueryData(["openings", "catalog", "facts-v1"], cache);
   const screen = await render(<QueryClientProvider client={client}><CandidateStateProvider><BlockedAuthorsProvider><OpeningsCatalogProvider><Harness /></OpeningsCatalogProvider></BlockedAuthorsProvider></CandidateStateProvider></QueryClientProvider>);
   expect(screen.queryByText("saved")).toBeNull();
   await act(async () => resolve('["alice"]'));
@@ -36,7 +36,7 @@ it("filters cached catalog before hydration, restores saved listings without cha
   await fireEvent.press(screen.getByText("toggle block"));
   expect(await screen.findByText("empty")).toBeTruthy();
   expect(screen.getByText("still saved")).toBeTruthy();
-  expect(client.getQueryData(["openings", "catalog"])).toEqual(cache);
+  expect(client.getQueryData(["openings", "catalog", "facts-v1"])).toEqual(cache);
   await screen.unmount();
   client.clear();
   jest.restoreAllMocks();

@@ -52,7 +52,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "See which details came from the listing, which were inferred, and when its sources were checked.",
-        fields: { location: "Location", salary: "Salary", seniority: "Seniority", workModel: "Work model" },
+        fields: { location: "Location", seniority: "Seniority", workModel: "Work model" },
         incompleteWarning: "Some important details are unavailable and this listing is older.",
         lastVerified: "Sources last verified",
         originalAuthority: "The original listing remains the authoritative source for current details and application instructions.",
@@ -90,7 +90,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "Veja quais detalhes vieram da publicação, quais foram inferidos e quando as fontes foram verificadas.",
-        fields: { location: "Localização", salary: "Salário", seniority: "Senioridade", workModel: "Modalidade" },
+        fields: { location: "Localização", seniority: "Senioridade", workModel: "Modalidade" },
         incompleteWarning: "Alguns detalhes importantes estão indisponíveis e esta vaga é antiga.",
         lastVerified: "Fontes verificadas pela última vez",
         originalAuthority: "A publicação original continua sendo a fonte oficial para detalhes atuais e instruções de candidatura.",
@@ -128,7 +128,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "Consulta qué datos proceden de la publicación, cuáles se infirieron y cuándo se verificaron sus fuentes.",
-        fields: { location: "Ubicación", salary: "Salario", seniority: "Experiencia", workModel: "Modalidad" },
+        fields: { location: "Ubicación", seniority: "Experiencia", workModel: "Modalidad" },
         incompleteWarning: "Faltan algunos datos importantes y esta publicación es antigua.",
         lastVerified: "Última verificación de las fuentes",
         originalAuthority: "La publicación original sigue siendo la fuente oficial para los detalles actuales y las instrucciones de solicitud.",
@@ -166,7 +166,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "Scopri quali dettagli provengono dall'annuncio, quali sono stati dedotti e quando sono state verificate le fonti.",
-        fields: { location: "Località", salary: "Stipendio", seniority: "Esperienza", workModel: "Modalità" },
+        fields: { location: "Località", seniority: "Esperienza", workModel: "Modalità" },
         incompleteWarning: "Alcuni dettagli importanti non sono disponibili e questo annuncio è meno recente.",
         lastVerified: "Ultima verifica delle fonti",
         originalAuthority: "L'annuncio originale resta la fonte ufficiale per i dettagli attuali e le istruzioni di candidatura.",
@@ -204,7 +204,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "Découvrez quels détails proviennent de l'annonce, lesquels ont été déduits et quand les sources ont été vérifiées.",
-        fields: { location: "Localisation", salary: "Salaire", seniority: "Expérience", workModel: "Mode de travail" },
+        fields: { location: "Localisation", seniority: "Expérience", workModel: "Mode de travail" },
         incompleteWarning: "Certains détails importants sont indisponibles et cette annonce est ancienne.",
         lastVerified: "Dernière vérification des sources",
         originalAuthority: "L'annonce originale reste la source officielle pour les détails actuels et les instructions de candidature.",
@@ -242,7 +242,7 @@ const webNativeMessages = {
     jobs: {
       dataConfidence: {
         description: "Sieh, welche Details aus der Anzeige stammen, welche abgeleitet wurden und wann die Quellen geprüft wurden.",
-        fields: { location: "Standort", salary: "Gehalt", seniority: "Erfahrung", workModel: "Arbeitsmodell" },
+        fields: { location: "Standort", seniority: "Erfahrung", workModel: "Arbeitsmodell" },
         incompleteWarning: "Einige wichtige Details fehlen und diese Anzeige ist älter.",
         lastVerified: "Quellen zuletzt geprüft",
         originalAuthority: "Die Originalanzeige bleibt die maßgebliche Quelle für aktuelle Details und Bewerbungshinweise.",
@@ -277,12 +277,12 @@ export const messages = {
       noneBlocked: "No blocked authors.",
       unblock: "Unblock @{handle}",
       storageError: "Could not save this preference. Please try again.",
-      reportTitle: "Report a listing",
-      reportHelp: "Describe the problem in an email to our support team. Long-press the address or listing references below to copy them if you use webmail. Nothing is sent automatically.",
+      reportTitle: "Report or request removal",
+      reportHelp: "Email support to report an issue or ask us to remove this listing. You can copy the address and links below. Nothing is sent automatically.",
       openEmail: "Open email draft",
       emailError: "Could not open email. Copy the address and listing reference below into your email app or webmail.",
-      emailSubject: "Listing report: {title}",
-      emailBody: "Please describe the problem with this listing:",
+      emailSubject: "Listing {id}",
+      emailBody: "Describe the issue or request removal of this listing.",
       listingReference: "Listing reference",
       originalReference: "Original listing",
     },
@@ -296,7 +296,7 @@ export const messages = {
     versioning: versioningMessages.en,
     errorMessage: "Please try loading Openings again.", errorTitle: "Openings could not start", eyebrow: "Mobile foundation", localeLabel: "Language", retry: "Try again", status: "Foundation ready", title: "Openings",
     header: { ...webNativeMessages.en.header, appearanceLabel: "Appearance", appearanceTitle: "Choose appearance", brandLabel: "Openings jobs", dark: "Dark", languageTitle: "Choose language", light: "Light", system: "Use device setting" },
-    jobs: { ...webNativeMessages.en.jobs, allSources: "All sources", areas: "Areas", authors: "Authors", countries: "Countries", description: "Open tech roles collected from public GitHub communities.", detailsTitle: "Job details", employmentTypes: "Employment", freshness: "Freshness", languages: "Languages", moreTags: "{count} more tags", newBadge: "New", newOnly: "New for you", noDescription: "The source did not provide a description.", oldest: "Oldest", olderBadge: "Older listing", openOriginal: "Open original listing", posted: "Posted", regions: "Regions", repositories: "Communities", salary: "Salary", salaryOnly: "Salary disclosed", save: "Save job", savedOnly: "Saved only", searchPlaceholder: "Role, stack, company, or location", seniority: "Seniority", share: "Share job", showAuthorJobs: "Show jobs from @{handle}", showCommunityJobs: "Show jobs from {name}", similar: "Similar jobs", sortLabel: "Sort", sourcesCount: "{count} sources", technologies: "Technologies", title: "Jobs", unsave: "Remove saved job", updated: "Updated", updatedSort: "Recently updated", viewDetails: "View details", workspace: { allCountries: "All countries", chooseCountry: "Choose country", chooseSort: "Choose sorting", chooseStack: "Choose stack or technology", clearFilters: "Clear filters", country: "Country", dataAi: "Data & AI", devops: "DevOps", discover: "Discover", internships: "Internships", lastDays: "Last {days} days", more: "More", newSinceVisit: "New since last visit", noOptions: "No options available", remote: "Remote", removeFilter: "Remove {filter}", resultRange: "Showing {start}–{end} of {count} jobs", savedJobs: "Saved jobs", searchLabel: "Search jobs", shareSearch: "Share search", stack: "Stack / Technology", stackSelected: "{count} selected", updatedAt: "Listings updated {date}", updatedHours: "Listings updated {count}h ago", withSalary: "With salary" }, workModels: "Work model" },
+    jobs: { ...webNativeMessages.en.jobs, allSources: "All sources", areas: "Areas", authors: "Authors", countries: "Countries", description: "Open tech roles collected from public GitHub communities.", detailsTitle: "Job details", employmentTypes: "Employment", freshness: "Freshness", languages: "Languages", moreTags: "{count} more tags", newBadge: "New", newOnly: "New for you", oldest: "Oldest", olderBadge: "Older listing", openOriginal: "Open original listing", posted: "Posted", regions: "Regions", repositories: "Communities", save: "Save job", savedOnly: "Saved only", searchPlaceholder: "Role, stack, company, or location", seniority: "Seniority", share: "Share job", showAuthorJobs: "Show jobs from @{handle}", showCommunityJobs: "Show jobs from {name}", similar: "Similar jobs", sortLabel: "Sort", sourcesCount: "{count} sources", technologies: "Technologies", title: "Jobs", unsave: "Remove saved job", updated: "Updated", updatedSort: "Recently updated", viewDetails: "View details", workspace: { allCountries: "All countries", chooseCountry: "Choose country", chooseSort: "Choose sorting", chooseStack: "Choose stack or technology", clearFilters: "Clear filters", country: "Country", dataAi: "Data & AI", devops: "DevOps", discover: "Discover", internships: "Internships", lastDays: "Last {days} days", more: "More", newSinceVisit: "New since last visit", noOptions: "No options available", remote: "Remote", removeFilter: "Remove {filter}", resultRange: "Showing {start}–{end} of {count} jobs", savedJobs: "Saved jobs", searchLabel: "Search jobs", shareSearch: "Share search", stack: "Stack / Technology", stackSelected: "{count} selected", updatedAt: "Listings updated {date}", updatedHours: "Listings updated {count}h ago" }, workModels: "Work model" },
   },
   "pt-BR": {
     safety: {
@@ -307,12 +307,12 @@ export const messages = {
       noneBlocked: "Nenhum autor bloqueado.",
       unblock: "Desbloquear @{handle}",
       storageError: "Não foi possível salvar esta preferência. Tente novamente.",
-      reportTitle: "Denunciar uma vaga",
-      reportHelp: "Descreva o problema em um email para nossa equipe de suporte. Toque e segure o endereço ou as referências abaixo para copiar e usar no webmail. Nada é enviado automaticamente.",
+      reportTitle: "Reportar ou solicitar remoção",
+      reportHelp: "Envie um e-mail ao suporte para informar um problema ou pedir a remoção desta vaga. Você pode copiar o endereço e os links abaixo. Nada é enviado automaticamente.",
       openEmail: "Abrir rascunho de email",
       emailError: "Não foi possível abrir o email. Copie o endereço e a referência da vaga abaixo para seu aplicativo de email ou webmail.",
-      emailSubject: "Denúncia de vaga: {title}",
-      emailBody: "Descreva o problema com esta vaga:",
+      emailSubject: "Vaga {id}",
+      emailBody: "Descreva o problema ou solicite a remoção desta vaga.",
       listingReference: "Referência da vaga",
       originalReference: "Publicação original",
     },
@@ -326,7 +326,7 @@ export const messages = {
     versioning: versioningMessages["pt-BR"],
     errorMessage: "Tente carregar o Openings novamente.", errorTitle: "O Openings não conseguiu iniciar", eyebrow: "Base mobile", localeLabel: "Idioma", retry: "Tentar novamente", status: "A base está pronta", title: "Openings",
     header: { ...webNativeMessages["pt-BR"].header, appearanceLabel: "Aparência", appearanceTitle: "Escolha a aparência", brandLabel: "Vagas no Openings", dark: "Escuro", languageTitle: "Escolha o idioma", light: "Claro", system: "Usar configuração do aparelho" },
-    jobs: { ...webNativeMessages["pt-BR"].jobs, allSources: "Todas as fontes", areas: "Áreas", authors: "Autores", countries: "Países", description: "Vagas abertas de tecnologia reunidas de comunidades públicas do GitHub.", detailsTitle: "Detalhes da vaga", employmentTypes: "Contratação", freshness: "Publicação", languages: "Idiomas", moreTags: "Mais {count} tags", newBadge: "Nova", newOnly: "Novas para você", noDescription: "A fonte não forneceu uma descrição.", oldest: "Mais antigas", olderBadge: "Anúncio antigo", openOriginal: "Abrir vaga original", posted: "Publicada", regions: "Regiões", repositories: "Comunidades", salary: "Salário", salaryOnly: "Com salário", save: "Salvar vaga", savedOnly: "Somente salvas", searchPlaceholder: "Cargo, stack, empresa ou local", seniority: "Senioridade", share: "Compartilhar vaga", showAuthorJobs: "Ver vagas de @{handle}", showCommunityJobs: "Ver vagas de {name}", similar: "Vagas semelhantes", sortLabel: "Ordenar", sourcesCount: "{count} fontes", technologies: "Tecnologias", title: "Vagas", unsave: "Remover vaga salva", updated: "Atualizada", updatedSort: "Atualizadas recentemente", viewDetails: "Ver detalhes", workspace: { allCountries: "Todos os países", chooseCountry: "Escolher país", chooseSort: "Escolher ordenação", chooseStack: "Escolher stack ou tecnologia", clearFilters: "Limpar filtros", country: "País", dataAi: "Dados e IA", devops: "DevOps", discover: "Descobrir", internships: "Estágios", lastDays: "Últimos {days} dias", more: "Mais filtros", newSinceVisit: "Novas desde a última visita", noOptions: "Nenhuma opção disponível", remote: "Remoto", removeFilter: "Remover {filter}", resultRange: "Exibindo {start}–{end} de {count} vagas", savedJobs: "Vagas salvas", searchLabel: "Buscar vagas", shareSearch: "Compartilhar busca", stack: "Stack / Tecnologia", stackSelected: "{count} selecionadas", updatedAt: "Vagas atualizadas em {date}", updatedHours: "Vagas atualizadas há {count}h", withSalary: "Com salário" }, workModels: "Modelo de trabalho" },
+    jobs: { ...webNativeMessages["pt-BR"].jobs, allSources: "Todas as fontes", areas: "Áreas", authors: "Autores", countries: "Países", description: "Vagas abertas de tecnologia reunidas de comunidades públicas do GitHub.", detailsTitle: "Detalhes da vaga", employmentTypes: "Contratação", freshness: "Publicação", languages: "Idiomas", moreTags: "Mais {count} tags", newBadge: "Nova", newOnly: "Novas para você", oldest: "Mais antigas", olderBadge: "Anúncio antigo", openOriginal: "Abrir vaga original", posted: "Publicada", regions: "Regiões", repositories: "Comunidades", save: "Salvar vaga", savedOnly: "Somente salvas", searchPlaceholder: "Cargo, stack, empresa ou local", seniority: "Senioridade", share: "Compartilhar vaga", showAuthorJobs: "Ver vagas de @{handle}", showCommunityJobs: "Ver vagas de {name}", similar: "Vagas semelhantes", sortLabel: "Ordenar", sourcesCount: "{count} fontes", technologies: "Tecnologias", title: "Vagas", unsave: "Remover vaga salva", updated: "Atualizada", updatedSort: "Atualizadas recentemente", viewDetails: "Ver detalhes", workspace: { allCountries: "Todos os países", chooseCountry: "Escolher país", chooseSort: "Escolher ordenação", chooseStack: "Escolher stack ou tecnologia", clearFilters: "Limpar filtros", country: "País", dataAi: "Dados e IA", devops: "DevOps", discover: "Descobrir", internships: "Estágios", lastDays: "Últimos {days} dias", more: "Mais filtros", newSinceVisit: "Novas desde a última visita", noOptions: "Nenhuma opção disponível", remote: "Remoto", removeFilter: "Remover {filter}", resultRange: "Exibindo {start}–{end} de {count} vagas", savedJobs: "Vagas salvas", searchLabel: "Buscar vagas", shareSearch: "Compartilhar busca", stack: "Stack / Tecnologia", stackSelected: "{count} selecionadas", updatedAt: "Vagas atualizadas em {date}", updatedHours: "Vagas atualizadas há {count}h" }, workModels: "Modelo de trabalho" },
   },
   es: {
     safety: {
@@ -337,12 +337,12 @@ export const messages = {
       noneBlocked: "No hay autores bloqueados.",
       unblock: "Desbloquear a @{handle}",
       storageError: "No se pudo guardar esta preferencia. Inténtalo de nuevo.",
-      reportTitle: "Denunciar una oferta",
-      reportHelp: "Describe el problema en un correo a nuestro equipo de soporte. Mantén pulsada la dirección o las referencias para copiarlas si usas correo web. No se envía nada automáticamente.",
+      reportTitle: "Informar de un problema o solicitar la retirada",
+      reportHelp: "Escribe al equipo de asistencia para informar de un problema o pedir que retiremos esta oferta. Puedes copiar la dirección y los enlaces de abajo. No se envía nada automáticamente.",
       openEmail: "Abrir borrador de correo",
       emailError: "No se pudo abrir el correo. Copia la dirección y la referencia de la oferta en tu aplicación de correo o correo web.",
-      emailSubject: "Denuncia de oferta: {title}",
-      emailBody: "Describe el problema con esta oferta:",
+      emailSubject: "Oferta {id}",
+      emailBody: "Describe el problema o solicita la retirada de esta oferta.",
       listingReference: "Referencia de la oferta",
       originalReference: "Publicación original",
     },
@@ -356,7 +356,7 @@ export const messages = {
     versioning: versioningMessages.es,
     errorMessage: "Intenta cargar Openings de nuevo.", errorTitle: "Openings no pudo iniciarse", eyebrow: "Base móvil", localeLabel: "Idioma", retry: "Intentar de nuevo", status: "La base está lista", title: "Openings",
     header: { ...webNativeMessages.es.header, appearanceLabel: "Apariencia", appearanceTitle: "Elegir apariencia", brandLabel: "Empleos en Openings", dark: "Oscuro", languageTitle: "Elegir idioma", light: "Claro", system: "Usar configuración del dispositivo" },
-    jobs: { ...webNativeMessages.es.jobs, allSources: "Todas las fuentes", areas: "Áreas", authors: "Autores", countries: "Países", description: "Empleos tecnológicos abiertos de comunidades públicas de GitHub.", detailsTitle: "Detalles del empleo", employmentTypes: "Contratación", freshness: "Publicación", languages: "Idiomas", moreTags: "{count} etiquetas más", newBadge: "Nuevo", newOnly: "Nuevos para ti", noDescription: "La fuente no proporcionó una descripción.", oldest: "Más antiguos", olderBadge: "Oferta antigua", openOriginal: "Abrir publicación original", posted: "Publicado", regions: "Regiones", repositories: "Comunidades", salary: "Salario", salaryOnly: "Con salario", save: "Guardar empleo", savedOnly: "Solo guardados", searchPlaceholder: "Puesto, stack, empresa o ubicación", seniority: "Experiencia", share: "Compartir empleo", showAuthorJobs: "Ver empleos de @{handle}", showCommunityJobs: "Ver empleos de {name}", similar: "Empleos similares", sortLabel: "Ordenar", sourcesCount: "{count} fuentes", technologies: "Tecnologías", title: "Empleos", unsave: "Quitar guardado", updated: "Actualizado", updatedSort: "Actualizados recientemente", viewDetails: "Ver detalles", workspace: { allCountries: "Todos los países", chooseCountry: "Elegir país", chooseSort: "Elegir orden", chooseStack: "Elegir stack o tecnología", clearFilters: "Limpiar filtros", country: "País", dataAi: "Datos e IA", devops: "DevOps", discover: "Descubrir", internships: "Prácticas", lastDays: "Últimos {days} días", more: "Más filtros", newSinceVisit: "Nuevos desde la última visita", noOptions: "No hay opciones disponibles", remote: "Remoto", removeFilter: "Quitar {filter}", resultRange: "Mostrando {start}–{end} de {count} empleos", savedJobs: "Empleos guardados", searchLabel: "Buscar empleos", shareSearch: "Compartir búsqueda", stack: "Stack / Tecnología", stackSelected: "{count} seleccionadas", updatedAt: "Ofertas actualizadas el {date}", updatedHours: "Ofertas actualizadas hace {count} h", withSalary: "Con salario" }, workModels: "Modalidad" },
+    jobs: { ...webNativeMessages.es.jobs, allSources: "Todas las fuentes", areas: "Áreas", authors: "Autores", countries: "Países", description: "Empleos tecnológicos abiertos de comunidades públicas de GitHub.", detailsTitle: "Detalles del empleo", employmentTypes: "Contratación", freshness: "Publicación", languages: "Idiomas", moreTags: "{count} etiquetas más", newBadge: "Nuevo", newOnly: "Nuevos para ti", oldest: "Más antiguos", olderBadge: "Oferta antigua", openOriginal: "Abrir publicación original", posted: "Publicado", regions: "Regiones", repositories: "Comunidades", save: "Guardar empleo", savedOnly: "Solo guardados", searchPlaceholder: "Puesto, stack, empresa o ubicación", seniority: "Experiencia", share: "Compartir empleo", showAuthorJobs: "Ver empleos de @{handle}", showCommunityJobs: "Ver empleos de {name}", similar: "Empleos similares", sortLabel: "Ordenar", sourcesCount: "{count} fuentes", technologies: "Tecnologías", title: "Empleos", unsave: "Quitar guardado", updated: "Actualizado", updatedSort: "Actualizados recientemente", viewDetails: "Ver detalles", workspace: { allCountries: "Todos los países", chooseCountry: "Elegir país", chooseSort: "Elegir orden", chooseStack: "Elegir stack o tecnología", clearFilters: "Limpiar filtros", country: "País", dataAi: "Datos e IA", devops: "DevOps", discover: "Descubrir", internships: "Prácticas", lastDays: "Últimos {days} días", more: "Más filtros", newSinceVisit: "Nuevos desde la última visita", noOptions: "No hay opciones disponibles", remote: "Remoto", removeFilter: "Quitar {filter}", resultRange: "Mostrando {start}–{end} de {count} empleos", savedJobs: "Empleos guardados", searchLabel: "Buscar empleos", shareSearch: "Compartir búsqueda", stack: "Stack / Tecnología", stackSelected: "{count} seleccionadas", updatedAt: "Ofertas actualizadas el {date}", updatedHours: "Ofertas actualizadas hace {count} h" }, workModels: "Modalidad" },
   },
   it: {
     safety: {
@@ -367,12 +367,12 @@ export const messages = {
       noneBlocked: "Nessun autore bloccato.",
       unblock: "Sblocca @{handle}",
       storageError: "Impossibile salvare questa preferenza. Riprova.",
-      reportTitle: "Segnala un’offerta",
-      reportHelp: "Descrivi il problema in un’email al nostro team di assistenza. Tieni premuto l’indirizzo o i riferimenti per copiarli se usi la webmail. Nulla viene inviato automaticamente.",
+      reportTitle: "Segnala o richiedi la rimozione",
+      reportHelp: "Scrivi all’assistenza per segnalare un problema o chiedere di rimuovere questa offerta. Puoi copiare l’indirizzo e i link qui sotto. Non viene inviato nulla automaticamente.",
       openEmail: "Apri bozza email",
       emailError: "Impossibile aprire l’email. Copia l’indirizzo e il riferimento dell’offerta nella tua app email o webmail.",
-      emailSubject: "Segnalazione offerta: {title}",
-      emailBody: "Descrivi il problema con questa offerta:",
+      emailSubject: "Offerta {id}",
+      emailBody: "Descrivi il problema o chiedi la rimozione di questa offerta.",
       listingReference: "Riferimento dell’offerta",
       originalReference: "Annuncio originale",
     },
@@ -386,7 +386,7 @@ export const messages = {
     versioning: versioningMessages.it,
     errorMessage: "Prova a caricare di nuovo Openings.", errorTitle: "Openings non è riuscito ad avviarsi", eyebrow: "Base mobile", localeLabel: "Lingua", retry: "Riprova", status: "La base è pronta", title: "Openings",
     header: { ...webNativeMessages.it.header, appearanceLabel: "Aspetto", appearanceTitle: "Scegli l’aspetto", brandLabel: "Offerte su Openings", dark: "Scuro", languageTitle: "Scegli la lingua", light: "Chiaro", system: "Usa impostazione del dispositivo" },
-    jobs: { ...webNativeMessages.it.jobs, allSources: "Tutte le fonti", areas: "Aree", authors: "Autori", countries: "Paesi", description: "Ruoli tech aperti raccolti da community GitHub pubbliche.", detailsTitle: "Dettagli del lavoro", employmentTypes: "Contratto", freshness: "Pubblicazione", languages: "Lingue", moreTags: "Altri {count} tag", newBadge: "Nuovo", newOnly: "Nuovi per te", noDescription: "La fonte non ha fornito una descrizione.", oldest: "Meno recenti", olderBadge: "Annuncio meno recente", openOriginal: "Apri annuncio originale", posted: "Pubblicato", regions: "Regioni", repositories: "Community", salary: "Stipendio", salaryOnly: "Con stipendio", save: "Salva lavoro", savedOnly: "Solo salvati", searchPlaceholder: "Ruolo, stack, azienda o località", seniority: "Esperienza", share: "Condividi lavoro", showAuthorJobs: "Vedi lavori di @{handle}", showCommunityJobs: "Vedi lavori di {name}", similar: "Lavori simili", sortLabel: "Ordina", sourcesCount: "{count} fonti", technologies: "Tecnologie", title: "Lavori", unsave: "Rimuovi salvataggio", updated: "Aggiornato", updatedSort: "Aggiornati di recente", viewDetails: "Vedi dettagli", workspace: { allCountries: "Tutti i paesi", chooseCountry: "Scegli il paese", chooseSort: "Scegli l’ordinamento", chooseStack: "Scegli stack o tecnologia", clearFilters: "Cancella filtri", country: "Paese", dataAi: "Dati e IA", devops: "DevOps", discover: "Scopri", internships: "Tirocini", lastDays: "Ultimi {days} giorni", more: "Altri filtri", newSinceVisit: "Nuovi dall’ultima visita", noOptions: "Nessuna opzione disponibile", remote: "Da remoto", removeFilter: "Rimuovi {filter}", resultRange: "Visualizzati {start}–{end} di {count} lavori", savedJobs: "Lavori salvati", searchLabel: "Cerca lavori", shareSearch: "Condividi ricerca", stack: "Stack / Tecnologia", stackSelected: "{count} selezionate", updatedAt: "Annunci aggiornati il {date}", updatedHours: "Annunci aggiornati {count} h fa", withSalary: "Con stipendio" }, workModels: "Modalità" },
+    jobs: { ...webNativeMessages.it.jobs, allSources: "Tutte le fonti", areas: "Aree", authors: "Autori", countries: "Paesi", description: "Ruoli tech aperti raccolti da community GitHub pubbliche.", detailsTitle: "Dettagli del lavoro", employmentTypes: "Contratto", freshness: "Pubblicazione", languages: "Lingue", moreTags: "Altri {count} tag", newBadge: "Nuovo", newOnly: "Nuovi per te", oldest: "Meno recenti", olderBadge: "Annuncio meno recente", openOriginal: "Apri annuncio originale", posted: "Pubblicato", regions: "Regioni", repositories: "Community", save: "Salva lavoro", savedOnly: "Solo salvati", searchPlaceholder: "Ruolo, stack, azienda o località", seniority: "Esperienza", share: "Condividi lavoro", showAuthorJobs: "Vedi lavori di @{handle}", showCommunityJobs: "Vedi lavori di {name}", similar: "Lavori simili", sortLabel: "Ordina", sourcesCount: "{count} fonti", technologies: "Tecnologie", title: "Lavori", unsave: "Rimuovi salvataggio", updated: "Aggiornato", updatedSort: "Aggiornati di recente", viewDetails: "Vedi dettagli", workspace: { allCountries: "Tutti i paesi", chooseCountry: "Scegli il paese", chooseSort: "Scegli l’ordinamento", chooseStack: "Scegli stack o tecnologia", clearFilters: "Cancella filtri", country: "Paese", dataAi: "Dati e IA", devops: "DevOps", discover: "Scopri", internships: "Tirocini", lastDays: "Ultimi {days} giorni", more: "Altri filtri", newSinceVisit: "Nuovi dall’ultima visita", noOptions: "Nessuna opzione disponibile", remote: "Da remoto", removeFilter: "Rimuovi {filter}", resultRange: "Visualizzati {start}–{end} di {count} lavori", savedJobs: "Lavori salvati", searchLabel: "Cerca lavori", shareSearch: "Condividi ricerca", stack: "Stack / Tecnologia", stackSelected: "{count} selezionate", updatedAt: "Annunci aggiornati il {date}", updatedHours: "Annunci aggiornati {count} h fa" }, workModels: "Modalità" },
   },
   fr: {
     safety: {
@@ -397,12 +397,12 @@ export const messages = {
       noneBlocked: "Aucun auteur bloqué.",
       unblock: "Débloquer @{handle}",
       storageError: "Impossible d’enregistrer cette préférence. Réessayez.",
-      reportTitle: "Signaler une offre",
-      reportHelp: "Décrivez le problème par email à notre équipe d’assistance. Appuyez longuement sur l’adresse ou les références pour les copier si vous utilisez un webmail. Rien n’est envoyé automatiquement.",
+      reportTitle: "Signaler ou demander le retrait",
+      reportHelp: "Écrivez à l’assistance pour signaler un problème ou demander le retrait de cette offre. Vous pouvez copier l’adresse et les liens ci-dessous. Aucun message n’est envoyé automatiquement.",
       openEmail: "Ouvrir un brouillon d’email",
       emailError: "Impossible d’ouvrir l’email. Copiez l’adresse et la référence de l’offre dans votre application email ou votre webmail.",
-      emailSubject: "Signalement d’offre : {title}",
-      emailBody: "Décrivez le problème avec cette offre :",
+      emailSubject: "Offre {id}",
+      emailBody: "Décrivez le problème ou demandez le retrait de cette offre.",
       listingReference: "Référence de l’offre",
       originalReference: "Annonce originale",
     },
@@ -416,7 +416,7 @@ export const messages = {
     versioning: versioningMessages.fr,
     errorMessage: "Essayez de charger Openings à nouveau.", errorTitle: "Openings n’a pas pu démarrer", eyebrow: "Base mobile", localeLabel: "Langue", retry: "Réessayer", status: "La base est prête", title: "Openings",
     header: { ...webNativeMessages.fr.header, appearanceLabel: "Apparence", appearanceTitle: "Choisir l’apparence", brandLabel: "Offres Openings", dark: "Sombre", languageTitle: "Choisir la langue", light: "Clair", system: "Utiliser le réglage de l’appareil" },
-    jobs: { ...webNativeMessages.fr.jobs, allSources: "Toutes les sources", areas: "Domaines", authors: "Auteurs", countries: "Pays", description: "Postes tech ouverts issus de communautés GitHub publiques.", detailsTitle: "Détails du poste", employmentTypes: "Contrat", freshness: "Publication", languages: "Langues", moreTags: "{count} tags supplémentaires", newBadge: "Nouveau", newOnly: "Nouveaux pour vous", noDescription: "La source n’a pas fourni une description.", oldest: "Plus anciens", olderBadge: "Annonce ancienne", openOriginal: "Ouvrir l’annonce originale", posted: "Publié", regions: "Régions", repositories: "Communautés", salary: "Salaire", salaryOnly: "Avec salaire", save: "Enregistrer", savedOnly: "Enregistrés seulement", searchPlaceholder: "Poste, stack, entreprise ou lieu", seniority: "Expérience", share: "Partager le poste", showAuthorJobs: "Voir les offres de @{handle}", showCommunityJobs: "Voir les offres de {name}", similar: "Postes similaires", sortLabel: "Trier", sourcesCount: "{count} sources", technologies: "Technologies", title: "Offres", unsave: "Retirer des favoris", updated: "Mis à jour", updatedSort: "Récemment mis à jour", viewDetails: "Voir les détails", workspace: { allCountries: "Tous les pays", chooseCountry: "Choisir le pays", chooseSort: "Choisir le tri", chooseStack: "Choisir une stack ou technologie", clearFilters: "Effacer les filtres", country: "Pays", dataAi: "Données et IA", devops: "DevOps", discover: "Découvrir", internships: "Stages", lastDays: "{days} derniers jours", more: "Plus de filtres", newSinceVisit: "Nouveaux depuis la dernière visite", noOptions: "Aucune option disponible", remote: "À distance", removeFilter: "Retirer {filter}", resultRange: "Affichage de {start}–{end} sur {count} offres", savedJobs: "Offres enregistrées", searchLabel: "Rechercher des offres", shareSearch: "Partager la recherche", stack: "Stack / Technologie", stackSelected: "{count} sélectionnées", updatedAt: "Annonces mises à jour le {date}", updatedHours: "Annonces mises à jour il y a {count} h", withSalary: "Avec salaire" }, workModels: "Mode de travail" },
+    jobs: { ...webNativeMessages.fr.jobs, allSources: "Toutes les sources", areas: "Domaines", authors: "Auteurs", countries: "Pays", description: "Postes tech ouverts issus de communautés GitHub publiques.", detailsTitle: "Détails du poste", employmentTypes: "Contrat", freshness: "Publication", languages: "Langues", moreTags: "{count} tags supplémentaires", newBadge: "Nouveau", newOnly: "Nouveaux pour vous", oldest: "Plus anciens", olderBadge: "Annonce ancienne", openOriginal: "Ouvrir l’annonce originale", posted: "Publié", regions: "Régions", repositories: "Communautés", save: "Enregistrer", savedOnly: "Enregistrés seulement", searchPlaceholder: "Poste, stack, entreprise ou lieu", seniority: "Expérience", share: "Partager le poste", showAuthorJobs: "Voir les offres de @{handle}", showCommunityJobs: "Voir les offres de {name}", similar: "Postes similaires", sortLabel: "Trier", sourcesCount: "{count} sources", technologies: "Technologies", title: "Offres", unsave: "Retirer des favoris", updated: "Mis à jour", updatedSort: "Récemment mis à jour", viewDetails: "Voir les détails", workspace: { allCountries: "Tous les pays", chooseCountry: "Choisir le pays", chooseSort: "Choisir le tri", chooseStack: "Choisir une stack ou technologie", clearFilters: "Effacer les filtres", country: "Pays", dataAi: "Données et IA", devops: "DevOps", discover: "Découvrir", internships: "Stages", lastDays: "{days} derniers jours", more: "Plus de filtres", newSinceVisit: "Nouveaux depuis la dernière visite", noOptions: "Aucune option disponible", remote: "À distance", removeFilter: "Retirer {filter}", resultRange: "Affichage de {start}–{end} sur {count} offres", savedJobs: "Offres enregistrées", searchLabel: "Rechercher des offres", shareSearch: "Partager la recherche", stack: "Stack / Technologie", stackSelected: "{count} sélectionnées", updatedAt: "Annonces mises à jour le {date}", updatedHours: "Annonces mises à jour il y a {count} h" }, workModels: "Mode de travail" },
   },
   de: {
     safety: {
@@ -427,12 +427,12 @@ export const messages = {
       noneBlocked: "Keine blockierten Autoren.",
       unblock: "@{handle} freigeben",
       storageError: "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
-      reportTitle: "Stellenanzeige melden",
-      reportHelp: "Beschreibe das Problem in einer E-Mail an unser Supportteam. Halte die Adresse oder die Referenzen gedrückt, um sie für Webmail zu kopieren. Es wird nichts automatisch gesendet.",
+      reportTitle: "Melden oder Entfernung beantragen",
+      reportHelp: "Schreibe dem Support, um ein Problem zu melden oder die Entfernung dieser Stellenanzeige zu beantragen. Du kannst die Adresse und die Links unten kopieren. Es wird nichts automatisch gesendet.",
       openEmail: "E-Mail-Entwurf öffnen",
       emailError: "E-Mail konnte nicht geöffnet werden. Kopiere die Adresse und die Stellenreferenz in deine E-Mail-App oder dein Webmail.",
-      emailSubject: "Meldung einer Stellenanzeige: {title}",
-      emailBody: "Bitte beschreibe das Problem mit dieser Stellenanzeige:",
+      emailSubject: "Stellenanzeige {id}",
+      emailBody: "Beschreibe das Problem oder beantrage die Entfernung dieser Stellenanzeige.",
       listingReference: "Stellenreferenz",
       originalReference: "Originalanzeige",
     },
@@ -446,6 +446,6 @@ export const messages = {
     versioning: versioningMessages.de,
     errorMessage: "Bitte lade Openings erneut.", errorTitle: "Openings konnte nicht gestartet werden", eyebrow: "Mobile Grundlage", localeLabel: "Sprache", retry: "Erneut versuchen", status: "Die Grundlage ist bereit", title: "Openings",
     header: { ...webNativeMessages.de.header, appearanceLabel: "Darstellung", appearanceTitle: "Darstellung auswählen", brandLabel: "Openings-Stellen", dark: "Dunkel", languageTitle: "Sprache auswählen", light: "Hell", system: "Geräteeinstellung verwenden" },
-    jobs: { ...webNativeMessages.de.jobs, allSources: "Alle Quellen", areas: "Bereiche", authors: "Autoren", countries: "Länder", description: "Offene Tech-Stellen aus öffentlichen GitHub-Communitys.", detailsTitle: "Stellendetails", employmentTypes: "Anstellung", freshness: "Aktualität", languages: "Sprachen", moreTags: "{count} weitere Tags", newBadge: "Neu", newOnly: "Neu für dich", noDescription: "Die Quelle enthält keine Beschreibung.", oldest: "Älteste", olderBadge: "Ältere Anzeige", openOriginal: "Originalanzeige öffnen", posted: "Veröffentlicht", regions: "Regionen", repositories: "Communitys", salary: "Gehalt", salaryOnly: "Mit Gehalt", save: "Stelle speichern", savedOnly: "Nur gespeichert", searchPlaceholder: "Rolle, Stack, Firma oder Standort", seniority: "Erfahrung", share: "Stelle teilen", showAuthorJobs: "Stellen von @{handle} anzeigen", showCommunityJobs: "Stellen von {name} anzeigen", similar: "Ähnliche Stellen", sortLabel: "Sortieren", sourcesCount: "{count} Quellen", technologies: "Technologien", title: "Stellen", unsave: "Speicherung entfernen", updated: "Aktualisiert", updatedSort: "Kürzlich aktualisiert", viewDetails: "Details ansehen", workspace: { allCountries: "Alle Länder", chooseCountry: "Land auswählen", chooseSort: "Sortierung auswählen", chooseStack: "Stack oder Technologie auswählen", clearFilters: "Filter löschen", country: "Land", dataAi: "Daten & KI", devops: "DevOps", discover: "Entdecken", internships: "Praktika", lastDays: "Letzte {days} Tage", more: "Mehr Filter", newSinceVisit: "Neu seit dem letzten Besuch", noOptions: "Keine Optionen verfügbar", remote: "Remote", removeFilter: "{filter} entfernen", resultRange: "{start}–{end} von {count} Stellen angezeigt", savedJobs: "Gespeicherte Stellen", searchLabel: "Stellen suchen", shareSearch: "Suche teilen", stack: "Stack / Technologie", stackSelected: "{count} ausgewählt", updatedAt: "Anzeigen aktualisiert am {date}", updatedHours: "Anzeigen vor {count} Std. aktualisiert", withSalary: "Mit Gehalt" }, workModels: "Arbeitsmodell" },
+    jobs: { ...webNativeMessages.de.jobs, allSources: "Alle Quellen", areas: "Bereiche", authors: "Autoren", countries: "Länder", description: "Offene Tech-Stellen aus öffentlichen GitHub-Communitys.", detailsTitle: "Stellendetails", employmentTypes: "Anstellung", freshness: "Aktualität", languages: "Sprachen", moreTags: "{count} weitere Tags", newBadge: "Neu", newOnly: "Neu für dich", oldest: "Älteste", olderBadge: "Ältere Anzeige", openOriginal: "Originalanzeige öffnen", posted: "Veröffentlicht", regions: "Regionen", repositories: "Communitys", save: "Stelle speichern", savedOnly: "Nur gespeichert", searchPlaceholder: "Rolle, Stack, Firma oder Standort", seniority: "Erfahrung", share: "Stelle teilen", showAuthorJobs: "Stellen von @{handle} anzeigen", showCommunityJobs: "Stellen von {name} anzeigen", similar: "Ähnliche Stellen", sortLabel: "Sortieren", sourcesCount: "{count} Quellen", technologies: "Technologien", title: "Stellen", unsave: "Speicherung entfernen", updated: "Aktualisiert", updatedSort: "Kürzlich aktualisiert", viewDetails: "Details ansehen", workspace: { allCountries: "Alle Länder", chooseCountry: "Land auswählen", chooseSort: "Sortierung auswählen", chooseStack: "Stack oder Technologie auswählen", clearFilters: "Filter löschen", country: "Land", dataAi: "Daten & KI", devops: "DevOps", discover: "Entdecken", internships: "Praktika", lastDays: "Letzte {days} Tage", more: "Mehr Filter", newSinceVisit: "Neu seit dem letzten Besuch", noOptions: "Keine Optionen verfügbar", remote: "Remote", removeFilter: "{filter} entfernen", resultRange: "{start}–{end} von {count} Stellen angezeigt", savedJobs: "Gespeicherte Stellen", searchLabel: "Stellen suchen", shareSearch: "Suche teilen", stack: "Stack / Technologie", stackSelected: "{count} ausgewählt", updatedAt: "Anzeigen aktualisiert am {date}", updatedHours: "Anzeigen vor {count} Std. aktualisiert" }, workModels: "Arbeitsmodell" },
   },
 } as const satisfies MessageCatalog;

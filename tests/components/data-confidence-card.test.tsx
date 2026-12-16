@@ -20,7 +20,6 @@ describe("DataConfidenceCard", () => {
             summary={{
               fields: [
                 { field: "location", provenance: "declared" },
-                { field: "salary", provenance: "unknown" },
                 { field: "seniority", provenance: "inferred" },
                 { field: "workModel", provenance: "declared" },
               ],
@@ -39,7 +38,7 @@ describe("DataConfidenceCard", () => {
     expect(screen.getByText("Published sources")).toBeTruthy();
     expect(screen.getByText("1")).toBeTruthy();
     expect(screen.getAllByText("Declared in source")).toHaveLength(2);
-    expect(screen.getByText("Not identified")).toBeTruthy();
+    expect(screen.queryByText("Salary")).toBeNull();
     expect(screen.getByText("Inferred")).toBeTruthy();
     expect(screen.getByText("openings-dev/jobs")).toBeTruthy();
   });

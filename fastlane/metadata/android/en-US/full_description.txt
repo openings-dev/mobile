@@ -5,7 +5,7 @@ Openings brings public job listings from GitHub community repositories into one 
 WITH OPENINGS YOU CAN
 
 • Discover technology jobs from public GitHub communities
-• Filter by location, work model, seniority, technology, employment type, freshness, salary, and community
+• Filter by location, work model, seniority, technology, employment type, freshness, and community
 • Review job details, source information, and publication context
 • Save interesting opportunities locally on your device
 • Explore active communities and the authors behind public listings

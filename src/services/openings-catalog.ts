@@ -47,7 +47,7 @@ async function fetchUnknown(
   signal?: AbortSignal,
 ): Promise<unknown> {
   const response = await fetcher(buildSnapshotUrl(path), {
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Cache-Control": "no-cache" },
     signal,
   });
   if (!response.ok) {
@@ -71,6 +71,7 @@ export async function loadOpeningsCatalog({
     fetchUnknown(manifest.files.communities, fetcher, signal).then(parseCommunities),
     fetchUnknown(manifest.files.status, fetcher, signal).then(parseCommunityStatus),
   ]);
+  if (signal?.aborted) throw new Error("Catalog load cancelled");
   onMetadata?.({ communities, manifest, status });
   const byId = new Map<string, Opportunity>();
   let loadedPages = 0;
@@ -81,13 +82,15 @@ export async function loadOpeningsCatalog({
       declaredPages.map(async (declared) => {
         const page = parseOpportunityPage(
           await fetchUnknown(declared.file, fetcher, signal),
+          declared.count,
         );
-        if (page.page !== declared.page || page.items.length !== declared.count) {
+        if (page.page !== declared.page || page.generatedAt !== manifest.generatedAt) {
           throw new Error("Opportunity page does not match its manifest declaration");
         }
         return page;
       }),
     );
+    if (signal?.aborted) throw new Error("Catalog load cancelled");
     pages.forEach((page) => page.items.forEach((item) => byId.set(item.id, item)));
     loadedPages += pages.length;
     onProgress?.({

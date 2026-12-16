@@ -10,7 +10,6 @@ export type DiscoveryShortcut =
   | "new"
   | "react"
   | "remote"
-  | "salary"
   | "saved";
 
 export type ActiveJobFilterKind =
@@ -24,7 +23,6 @@ export type ActiveJobFilterKind =
   | "query"
   | "region"
   | "repository"
-  | "salary"
   | "saved"
   | "seniority"
   | "sort"
@@ -59,8 +57,6 @@ export function toggleDiscoveryShortcut(
       return { ...filters, areas: toggleValue(filters.areas, "data-ai") };
     case "devops":
       return { ...filters, areas: toggleValue(filters.areas, "devops-sre") };
-    case "salary":
-      return { ...filters, salaryOnly: !filters.salaryOnly };
     case "saved":
       return { ...filters, savedOnly: !filters.savedOnly };
     case "new":
@@ -89,7 +85,6 @@ export function countModalFilters(filters: JobFilters): number {
     filters.languages.length,
     filters.technologyMatch === "all" && filters.technologies.length > 0 ? 1 : 0,
     filters.freshnessDays === null ? 0 : 1,
-    filters.salaryOnly ? 1 : 0,
     filters.savedOnly ? 1 : 0,
     filters.newOnly ? 1 : 0,
   ].reduce((total, count) => total + count, 0);
@@ -133,9 +128,6 @@ export function getActiveJobFilters(filters: JobFilters): ActiveJobFilter[] {
     ...(filters.freshnessDays === null
       ? []
       : [{ id: `freshness:${filters.freshnessDays}`, kind: "freshness" as const, value: String(filters.freshnessDays) }]),
-    ...(filters.salaryOnly
-      ? [{ id: "salary:true", kind: "salary" as const, value: "true" }]
-      : []),
     ...(filters.savedOnly
       ? [{ id: "saved:true", kind: "saved" as const, value: "true" }]
       : []),
@@ -179,8 +171,6 @@ export function removeActiveJobFilter(
       return { ...filters, languages: filters.languages.filter((value) => value !== item.value) };
     case "freshness":
       return { ...filters, freshnessDays: null };
-    case "salary":
-      return { ...filters, salaryOnly: false };
     case "saved":
       return { ...filters, savedOnly: false };
     case "new":

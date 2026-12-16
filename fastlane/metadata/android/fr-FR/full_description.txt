@@ -5,7 +5,7 @@ Openings rassemble les offres publiques de dépôts de communautés GitHub dans 
 AVEC OPENINGS, VOUS POUVEZ
 
 • Découvrir des emplois tech issus de communautés GitHub publiques
-• Filtrer par lieu, mode de travail, niveau, technologie, type de contrat, date, salaire et communauté
+• Filtrer par lieu, mode de travail, niveau, technologie, type de contrat, date et communauté
 • Consulter les détails, les informations sur la source et le contexte de publication
 • Enregistrer les opportunités intéressantes localement sur votre appareil
 • Explorer les communautés actives et les auteurs liés aux publications
