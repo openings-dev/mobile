@@ -29,8 +29,8 @@ UNSAFE = re.compile(
 )
 
 
-def run(*args, timeout=60):
-    return subprocess.check_output(args, cwd=ROOT, timeout=timeout)
+def run(*args, timeout=60, stderr=None):
+    return subprocess.check_output(args, cwd=ROOT, timeout=timeout, stderr=stderr)
 
 
 def validate_text(labels):
@@ -84,7 +84,15 @@ def android_nodes():
 
 
 def ios_nodes(udid):
-    nodes = json.loads(run("idb", "ui", "describe-all", "--json", "--udid", udid))
+    try:
+        nodes = json.loads(run("idb", "ui", "describe-all", "--json", "--udid", udid,
+                               timeout=90, stderr=subprocess.PIPE))
+    except subprocess.TimeoutExpired:
+        return
+    except subprocess.CalledProcessError as error:
+        if b"no frontmost application" not in (error.stderr or b"").lower():
+            raise
+        return
     for node in nodes:
         label, frame = node.get("AXLabel"), node.get("frame")
         if label and frame and frame["width"] > 0 and frame["height"] > 0:
@@ -97,7 +105,11 @@ def capture_pair(folder, device, strings, example_jobs, nodes, tap, screenshot):
     decline = {strings[key]["decline"] for key in ("analyticsConsent", "notificationConsent")}
     selected = None
     stable = None
+    screen = {}
+    deadline = time.monotonic() + 300
     for _ in range(36):
+        if time.monotonic() >= deadline:
+            break
         time.sleep(2)
         screen = dict(nodes())
         dismissed = decline.intersection(screen)
@@ -154,6 +166,17 @@ def preview_devices(available, requested=None):
     return selected
 
 
+def launch_preview(udid, locale):
+    # A cold simulator can finish booting before SpringBoard can launch the app.
+    command = (*SIM, "launch", "--terminate-running-process", udid, BUNDLE,
+               "-AppleLanguages", f'("{locale}")', "-AppleLocale", locale.replace("-", "_"))
+    try:
+        run(*command, timeout=300)
+    except subprocess.TimeoutExpired:
+        print(f"Retrying slow simulator launch for {locale}", flush=True)
+        run(*command, timeout=300)
+
+
 def ios(folder, messages, allowed, requested):
     app = ROOT / "build/ios-verify/Build/Products/Release-iphonesimulator/Openings.app"
     require_example_bundle((app / "main.jsbundle").read_bytes())
@@ -174,8 +197,7 @@ def ios(folder, messages, allowed, requested):
             run(*SIM, "install", udid, app, timeout=600)
             for locale, key in (("en-US", "en"), ("pt-BR", "pt-BR"), ("es-ES", "es")):
                 print(f"Capturing {device} {locale}", flush=True)
-                run(*SIM, "launch", "--terminate-running-process", udid, BUNDLE,
-                    "-AppleLanguages", f'("{locale}")', "-AppleLocale", locale.replace("-", "_"))
+                launch_preview(udid, locale)
                 capture_pair(folder / locale, device, messages[key], allowed[key], lambda: ios_nodes(udid),
                              lambda x, y: run("idb", "ui", "tap", "--udid", udid, str(x), str(y)),
                              lambda path: run(*SIM, "io", udid, "screenshot", path))
