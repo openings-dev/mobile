@@ -5,13 +5,13 @@
 The localized Google Play listing lives in `fastlane/metadata/android`. The six
 supported store locales are `en-US`, `pt-BR`, `es-ES`, `it-IT`, `fr-FR`, and
 `de-DE`. Each locale provides title, short description, full description, release
-notes for version code 1, a 512×512 icon, a 1024×500 feature graphic, and six
-1080×1920 phone screenshots.
+notes, a 512×512 icon, a 1024×500 feature graphic, and four phone screenshots.
 
-Screenshots use real light-theme Android application captures for Jobs, filters,
-job details, saved state, Communities, and Authors. Localized editorial headings
-frame the native UI without inventing employers, listings, ratings, rankings, or
-application features.
+The first pair shows Communities and Authors. The second pair shows search
+and job details with the localized example catalog. Capture the second pair
+with the manual Android store preview workflow. Review the visible language,
+layout, and absence of real listings before updating the approved hashes in
+`tests/store-preview/android-images.json`.
 
 ## Store configuration
 
@@ -49,6 +49,6 @@ The public privacy policy must be updated before this contract expands.
 ## Delivery safety
 
 `make android-store-listing ANDROID_VERSION_CODE=<code>` uploads only listing
-metadata, images, screenshots, and the explicit version's release notes. It skips
+metadata, images, and screenshots. It skips release notes and
 APK and AAB upload and does not promote a track. Binary delivery and production
 promotion remain separate, explicit lanes.
