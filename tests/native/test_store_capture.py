@@ -4,6 +4,7 @@ import re
 import unittest
 from unittest.mock import patch
 import sys
+import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,6 +88,43 @@ class StoreCaptureTest(unittest.TestCase):
         capture.require_example_bundle(b"metadata Luniva Demo offline")
         with self.assertRaises(ValueError):
             capture.require_example_bundle(b"production bundle")
+
+    @patch("capture_store.run")
+    def test_slow_simulator_gets_one_bounded_launch_retry_with_the_same_locale(self, run):
+        timeout = subprocess.TimeoutExpired("xcrun", 300)
+        run.side_effect = [timeout, b"launched"]
+        capture.launch_preview("simulator", "pt-BR")
+        self.assertEqual(run.call_count, 2)
+        first, second = run.call_args_list
+        self.assertEqual(first, second)
+        self.assertEqual(first.kwargs["timeout"], 300)
+        self.assertIn("--terminate-running-process", first.args)
+        self.assertIn('("pt-BR")', first.args)
+        self.assertIn("pt_BR", first.args)
+        run.reset_mock()
+        run.side_effect = timeout
+        with self.assertRaises(subprocess.TimeoutExpired):
+            capture.launch_preview("simulator", "en-US")
+        self.assertEqual(run.call_count, 2)
+        run.reset_mock()
+        run.side_effect = subprocess.CalledProcessError(1, "xcrun")
+        with self.assertRaises(subprocess.CalledProcessError):
+            capture.launch_preview("simulator", "en-US")
+        self.assertEqual(run.call_count, 1)
+
+    @patch("capture_store.run")
+    def test_cold_ios_accessibility_tree_only_retries_transient_errors(self, run):
+        run.side_effect = [
+            subprocess.CalledProcessError(1, "idb", stderr=b"The simulator's accessibility service named no frontmost application"),
+            subprocess.TimeoutExpired("idb", 90),
+            b'[{"AXLabel":"Test","frame":{"x":0,"y":0,"width":12,"height":6}}]',
+            subprocess.CalledProcessError(1, "idb", stderr=b"Invalid argument"),
+        ]
+        self.assertEqual(list(capture.ios_nodes("device")), [])
+        self.assertEqual(list(capture.ios_nodes("device")), [])
+        self.assertEqual(list(capture.ios_nodes("device")), [("Test", (6, 3))])
+        with self.assertRaises(subprocess.CalledProcessError):
+            list(capture.ios_nodes("device"))
 
     def test_ios_captures_each_family_independently(self):
         available = [{"name": "iPhone 18 Pro Max", "deviceTypeIdentifier": "large"}]
