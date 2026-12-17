@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const PROJECT_ROOT = path.resolve(__dirname, "../..");
@@ -27,18 +28,16 @@ describe("Google Play store listing", () => {
     expect(changelog.length).toBeLessThanOrEqual(500);
   });
 
-  it.each(LOCALES)("keeps only the community and author previews for %s", (locale) => {
-    const directory = path.join(
-      METADATA_ROOT,
-      locale,
-      "images/phoneScreenshots",
-    );
-
-    for (const index of [1, 2, 3, 4]) {
-      expect(existsSync(path.join(directory, `${index}.png`))).toBe(false);
-    }
-    for (const index of [5, 6]) {
-      expect(existsSync(path.join(directory, `${index}.png`))).toBe(true);
+  it.each(LOCALES)("keeps only the reviewed phone screenshots for %s", (locale) => {
+    const directory = path.join(METADATA_ROOT, locale, "images/phoneScreenshots");
+    const reviewed = JSON.parse(
+      readFileSync(path.join(PROJECT_ROOT, "tests/store-preview/android-images.json"), "utf8"),
+    ) as Record<string, Record<string, string>>;
+    const files = ["5.png", "6.png", "7.png", "8.png"];
+    expect(readdirSync(directory).filter((name) => !name.startsWith(".")).sort()).toEqual(files);
+    for (const name of files) {
+      const png = readFileSync(path.join(directory, name));
+      expect(createHash("sha256").update(png).digest("hex")).toBe(reviewed[locale]?.[name]);
     }
   });
 
