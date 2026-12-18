@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 
 import { VersioningScreen } from "@/app/versioning";
+import { DiscoveryPrompts } from "@/components/discovery-prompts";
 import { AppErrorBoundary } from "@/components/app-error-boundary";
 import { AnalyticsConsentBanner } from "@/components/analytics-consent-banner";
 import { NotificationConsentPrompt } from "@/components/notification-consent-prompt";
@@ -59,9 +60,11 @@ function RootContent(): React.ReactNode {
               <StatusBar style={name === "dark" ? "light" : "dark"} />
               <Stack screenOptions={{ headerShown: false }} />
               <NotificationNavigation />
-              <NotificationConsentPrompt />
-              <AnalyticsConsentBanner />
-              <OptionalUpdateBanner />
+              <DiscoveryPrompts>
+                <NotificationConsentPrompt />
+                <AnalyticsConsentBanner />
+                <OptionalUpdateBanner />
+              </DiscoveryPrompts>
             </OpeningsCatalogProvider>
           </BlockedAuthorsProvider>
         </CandidateStateProvider>

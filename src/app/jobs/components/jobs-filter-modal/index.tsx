@@ -1,22 +1,24 @@
-import { Bookmark, Clock3, Sparkles, X } from "lucide-react-native";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowRight, Check, ChevronDown, ChevronRight } from "lucide-react-native";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
-import {
-  countModalFilters,
-  toggleDiscoveryShortcut,
-  type DiscoveryShortcut,
-} from "@/app/jobs/helpers/filter-presentation";
 import { FilterChip } from "@/components/filter-chip";
+import { SearchField } from "@/components/search-field";
+import { Sheet } from "@/components/sheet";
 import { useAppTheme } from "@/contexts/theme";
-import { createDefaultJobFilters } from "@/domain/openings/discovery";
+import { createDefaultJobFilters, normalizeDiscoveryText } from "@/domain/openings/discovery";
+import { countLabel } from "@/domain/openings/formatting";
+import { formatGeography, formatOpportunityTag } from "@/domain/openings/presentation";
 import type { JobFilters, Opportunity } from "@/domain/openings/types";
 import type { FoundationMessages } from "@/i18n/types";
+import { technologyOptions, values, workModels } from "../../helpers/facets";
+import { toggleDiscoveryShortcut, type DiscoveryShortcut } from "../../helpers/filter-presentation";
 
 interface JobsFilterModalProps {
   filters: JobFilters;
   items: Opportunity[];
   messages: FoundationMessages;
+  locale?: string;
   onChange: (filters: JobFilters) => void;
   onClose: () => void;
   onShortcut: (shortcut: DiscoveryShortcut) => void;
@@ -24,87 +26,21 @@ interface JobsFilterModalProps {
   resultCount: number;
 }
 
-function values(
-  items: Opportunity[],
-  select: (item: Opportunity) => (string | undefined)[],
-): string[] {
-  return [...new Set(
-    items.flatMap(select).filter((value): value is string => Boolean(value)),
-  )].sort();
-}
-
-function toggle(selected: string[], value: string): string[] {
-  return selected.includes(value)
-    ? selected.filter((item) => item !== value)
-    : [...selected, value];
-}
-
-interface SectionProps {
-  label: string;
-  onToggle: (value: string) => void;
-  options: string[];
-  selected: string[];
-}
-
-function MultiSection({
-  label,
-  onToggle,
-  options,
-  selected,
-}: SectionProps): React.ReactNode {
-  if (options.length === 0) return null;
-
-  return (
-    <View className="gap-3 rounded-card border border-line bg-paper p-16">
-      <Text className="font-display text-card-title font-semibold text-foreground">
-        {label}
-      </Text>
-      <View className="flex-row flex-wrap gap-2">
-        {options.map((value) => (
-          <FilterChip
-            key={value}
-            label={value}
-            onPress={() => onToggle(value)}
-            selected={selected.includes(value)}
-          />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function shortcutSelected(
-  filters: JobFilters,
-  shortcut: DiscoveryShortcut,
-): boolean {
-  switch (shortcut) {
-    case "remote":
-      return filters.workModels.includes("remote");
-    case "internship":
-      return filters.seniority.includes("internship");
-    case "react":
-      return filters.technologies.includes("react");
-    case "data-ai":
-      return filters.areas.includes("data-ai");
-    case "devops":
-      return filters.areas.includes("devops-sre");
-    case "saved":
-      return filters.savedOnly;
-    case "new":
-      return filters.newOnly;
-    case "freshness-7":
-      return filters.freshnessDays === 7;
-    case "freshness-30":
-      return filters.freshnessDays === 30;
-    case "freshness-90":
-      return filters.freshnessDays === 90;
-  }
-}
+type MultiKey =
+  | "workModels"
+  | "areas"
+  | "languages"
+  | "employmentTypes"
+  | "technologies"
+  | "seniority"
+  | "authors";
+type Section = { key: MultiKey; label: string; options: string[] };
 
 export function JobsFilterModal({
   filters,
   items,
   messages,
+  locale = "en",
   onChange,
   onClose,
   onShortcut,
@@ -112,238 +48,253 @@ export function JobsFilterModal({
   resultCount,
 }: JobsFilterModalProps): React.ReactNode {
   const { theme } = useAppTheme();
-  const workspace = messages.jobs.workspace;
-  const countries = values(items, (item) => [item.jobLocation?.country]);
-  const regions = values(items, (item) => [item.jobLocation?.region]);
-  const repositories = values(items, (item) => [item.repository]);
-  const authors = values(items, (item) => [item.author.handle]);
-  const workModels = values(items, (item) => item.taxonomy?.workModels ?? []);
-  const areas = values(items, (item) => item.taxonomy?.areas ?? []);
-  const technologies = values(items, (item) => item.taxonomy?.technologies ?? []);
-  const seniority = values(items, (item) => item.taxonomy?.seniority ?? []);
-  const employmentTypes = values(
-    items,
-    (item) => item.taxonomy?.employmentTypes ?? [],
-  );
-  const languages = values(items, (item) => item.taxonomy?.languages ?? []);
-  const shortcuts: readonly [DiscoveryShortcut, string][] = [
-    ["remote", workspace.remote],
-    ["internship", workspace.internships],
-    ["react", "React"],
-    ["data-ai", workspace.dataAi],
-    ["devops", workspace.devops],
-    ["freshness-7", workspace.lastDays.replace("{days}", "7")],
-    ["freshness-30", workspace.lastDays.replace("{days}", "30")],
-    ["freshness-90", workspace.lastDays.replace("{days}", "90")],
-    ["saved", workspace.savedJobs],
-    ["new", workspace.newSinceVisit],
+  const [expanded, setExpanded] = useState(false);
+  const [picker, setPicker] = useState<"technologies" | "country" | null>(null);
+  const [query, setQuery] = useState("");
+  const { jobs, common, discovery } = messages;
+  const workspace = jobs.workspace;
+  const technologies = technologyOptions(items, locale);
+  const countries = ["all", ...values(items, (item) => [item.jobLocation?.country])];
+  const countryLabel = (country: string) =>
+    country === "all" ? workspace.allCountries : formatGeography(country, locale);
+  const toggle = (key: MultiKey, value: string) => {
+    const prior = filters[key];
+    onChange({
+      ...filters,
+      [key]: prior.includes(value) ? prior.filter((entry) => entry !== value) : [...prior, value],
+    });
+  };
+  const section = ({ key, label, options }: Section): React.ReactNode => {
+    if (!options.length) return null;
+    const canSearch = key === "technologies";
+    return (
+      <View key={key} className="gap-3">
+        {canSearch ? (
+          <Pressable
+            accessibilityLabel={workspace.chooseStack}
+            accessibilityRole="button"
+            className="min-h-11 flex-row items-center justify-between"
+            onPress={() => setPicker("technologies")}
+          >
+            <Text className="flex-1 font-body text-base font-semibold text-foreground">{label}</Text>
+            <ChevronRight color={theme.colors["primary-deep"]} size={18} />
+          </Pressable>
+        ) : (
+          <Text className="font-body text-base font-semibold text-foreground">{label}</Text>
+        )}
+        <View className="flex-row flex-wrap gap-2">
+          {options.map((value) => (
+            <FilterChip
+              key={value}
+              label={key === "authors" ? "@" + value : formatOpportunityTag(value, locale)}
+              selected={filters[key].includes(value)}
+              onPress={() => toggle(key, value)}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  };
+  const closePicker = () => {
+    setPicker(null);
+    setQuery("");
+  };
+  const shortcuts: [DiscoveryShortcut, string, boolean][] = [
+    ["freshness-7", workspace.lastDays.replace("{days}", "7"), filters.freshnessDays === 7],
+    ["freshness-30", workspace.lastDays.replace("{days}", "30"), filters.freshnessDays === 30],
+    ["freshness-90", workspace.lastDays.replace("{days}", "90"), filters.freshnessDays === 90],
+    ["saved", workspace.savedJobs, filters.savedOnly],
+    ["new", workspace.newSinceVisit, filters.newOnly],
   ];
-  const selectedCount = countModalFilters(filters);
+  const options = (
+    picker === "country" ? countries.map((value) => ({ value, label: countryLabel(value) })) : technologies
+  ).filter(({ label }) => normalizeDiscoveryText(label).includes(normalizeDiscoveryText(query)));
+  const clear = () => {
+    if (picker === "technologies") onChange({ ...filters, technologies: [] });
+    else onChange({ ...createDefaultJobFilters(), query: filters.query, sort: filters.sort });
+  };
+  const footer = (
+    <View className="flex-row gap-3 border-t border-line bg-paper p-5">
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-[51px] flex-1 items-center justify-center rounded-control border border-control px-2 py-2"
+        onPress={clear}
+      >
+        <Text className="text-center font-body text-product-body font-semibold text-foreground">
+          {common.clear}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-[51px] flex-[2] flex-row items-center justify-center gap-2 rounded-pill bg-primary px-3 py-2"
+        onPress={picker ? closePicker : onClose}
+      >
+        <ArrowRight color={theme.colors["primary-foreground"]} size={18} />
+        <Text
+          accessibilityLiveRegion="polite"
+          className="shrink text-center font-body text-product-body font-semibold text-primary-foreground"
+        >
+          {discovery.showJobs.replace("{jobs}", countLabel(resultCount, locale, discovery))}
+        </Text>
+      </Pressable>
+    </View>
+  );
 
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={onClose}
-      presentationStyle="pageSheet"
+    <Sheet
+      title={
+        picker === "technologies"
+          ? jobs.technologies
+          : picker === "country"
+            ? common.location
+            : common.filters
+      }
+      closeLabel={common.close}
       visible={open}
+      onClose={picker ? closePicker : onClose}
+      footer={picker === "country" ? undefined : footer}
     >
-      <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
-        <View className="min-h-16 flex-row items-center justify-between border-b border-line bg-paper px-16 py-3">
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="font-mono text-metadata font-semibold uppercase tracking-widest text-primary-deep">
-              {messages.jobs.title}
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <Text
-                accessibilityRole="header"
-                className="font-display text-product-title font-semibold text-foreground"
+      {picker ? (
+        <View className="gap-2">
+          <SearchField
+            label={common.search}
+            placeholder={common.search}
+            value={query}
+            onChangeText={setQuery}
+          />
+          {options.length === 0 && (
+            <Text className="font-body text-product-body text-muted-foreground">{workspace.noOptions}</Text>
+          )}
+          {options.map(({ label, value }) => {
+            const selected =
+              picker === "country" ? filters.country === value : filters.technologies.includes(value);
+            return (
+              <Pressable
+                key={value}
+                accessibilityLabel={label}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                className="min-h-[52px] flex-row items-center gap-2 border-b border-line"
+                onPress={() => {
+                  if (picker === "country") {
+                    onChange({ ...filters, country: value, region: "all" });
+                    closePicker();
+                  } else toggle("technologies", value);
+                }}
               >
-                {messages.common.filters}
-              </Text>
-              {selectedCount > 0 ? (
-                <View className="min-h-6 min-w-6 items-center justify-center rounded-pill bg-primary-soft px-1.5">
-                  <Text className="font-mono text-metadata font-semibold text-primary-deep">
-                    {selectedCount}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-          <Pressable
-            accessibilityLabel={messages.common.close}
-            accessibilityRole="button"
-            className="h-11 w-11 items-center justify-center rounded-control border border-line"
-            onPress={onClose}
-          >
-            <X accessibilityElementsHidden size={20} strokeWidth={1.8} color={theme.colors.foreground} />
-          </Pressable>
+                <Text className="flex-1 font-body text-base font-medium text-foreground">{label}</Text>
+                {selected && <Check color={theme.colors["primary-deep"]} size={20} />}
+              </Pressable>
+            );
+          })}
         </View>
-
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="gap-16 p-5"
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="gap-3 rounded-card border border-primary-deep bg-primary-soft p-16">
-            <View className="flex-row items-center gap-2">
-              <Sparkles
-                accessibilityElementsHidden
-                size={16}
-                strokeWidth={1.8}
-                color={theme.colors["primary-deep"]}
-              />
-              <Text className="font-display text-card-title font-semibold text-foreground">
-                {workspace.discover}
-              </Text>
-            </View>
-            <View className="flex-row flex-wrap gap-2">
-              {shortcuts.map(([shortcut, label]) => (
-                <FilterChip
-                  icon={shortcut.startsWith("freshness-") ? (
-                    <Clock3
-                      accessibilityElementsHidden
-                      color={shortcutSelected(filters, shortcut) ? theme.colors["primary-foreground"] : theme.colors["muted-foreground"]}
-                      size={15}
-                      strokeWidth={1.8}
-                    />
-                  ) : shortcut === "saved" ? (
-                    <Bookmark
-                      accessibilityElementsHidden
-                      color={shortcutSelected(filters, shortcut) ? theme.colors["primary-foreground"] : theme.colors["muted-foreground"]}
-                      size={15}
-                      strokeWidth={1.8}
-                    />
-                  ) : undefined}
-                  key={shortcut}
-                  label={label}
-                  onPress={() => {
-                    onShortcut(shortcut);
-                    onChange(toggleDiscoveryShortcut(filters, shortcut));
-                  }}
-                  selected={shortcutSelected(filters, shortcut)}
-                />
-              ))}
-            </View>
-          </View>
-
-          <MultiSection
-            label={messages.jobs.repositories}
-            onToggle={(value) => onChange({
-              ...filters,
-              repository: filters.repository === value ? "all" : value,
-            })}
-            options={repositories}
-            selected={filters.repository === "all" ? [] : [filters.repository]}
-          />
-          <MultiSection
-            label={messages.jobs.regions}
-            onToggle={(value) => onChange({
-              ...filters,
-              country: "all",
-              region: filters.region === value ? "all" : value,
-            })}
-            options={regions}
-            selected={filters.region === "all" ? [] : [filters.region]}
-          />
-          <MultiSection
-            label={messages.jobs.countries}
-            onToggle={(value) => onChange({
-              ...filters,
-              country: filters.country === value ? "all" : value,
-            })}
-            options={countries}
-            selected={filters.country === "all" ? [] : [filters.country]}
-          />
-          <MultiSection
-            label={messages.jobs.authors}
-            onToggle={(value) => onChange({
-              ...filters,
-              authors: toggle(filters.authors, value),
-            })}
-            options={authors}
-            selected={filters.authors}
-          />
-          <MultiSection
-            label={messages.jobs.workModels}
-            onToggle={(value) => onChange({
-              ...filters,
-              workModels: toggle(filters.workModels, value),
-            })}
-            options={workModels}
-            selected={filters.workModels}
-          />
-          <MultiSection
-            label={messages.jobs.areas}
-            onToggle={(value) => onChange({
-              ...filters,
-              areas: toggle(filters.areas, value),
-            })}
-            options={areas}
-            selected={filters.areas}
-          />
-          <MultiSection
-            label={messages.jobs.technologies}
-            onToggle={(value) => onChange({
-              ...filters,
-              technologies: toggle(filters.technologies, value),
-            })}
-            options={technologies}
-            selected={filters.technologies}
-          />
-          <MultiSection
-            label={messages.jobs.seniority}
-            onToggle={(value) => onChange({
-              ...filters,
-              seniority: toggle(filters.seniority, value),
-            })}
-            options={seniority}
-            selected={filters.seniority}
-          />
-          <MultiSection
-            label={messages.jobs.employmentTypes}
-            onToggle={(value) => onChange({
-              ...filters,
-              employmentTypes: toggle(filters.employmentTypes, value),
-            })}
-            options={employmentTypes}
-            selected={filters.employmentTypes}
-          />
-          <MultiSection
-            label={messages.jobs.languages}
-            onToggle={(value) => onChange({
-              ...filters,
-              languages: toggle(filters.languages, value),
-            })}
-            options={languages}
-            selected={filters.languages}
-          />
-        </ScrollView>
-
-        <View className="flex-row gap-3 border-t border-line bg-paper p-5">
+      ) : (
+        <>
+          {section({ key: "workModels", label: jobs.workModels, options: values(items, workModels) })}
+          {section({
+            key: "seniority",
+            label: jobs.seniority,
+            options: values(items, (item) => item.taxonomy?.seniority ?? []),
+          })}
+          {section({
+            key: "technologies",
+            label: jobs.technologies,
+            options: [
+              ...new Set([...filters.technologies, ...technologies.slice(0, 3).map(({ value }) => value)]),
+            ],
+          })}
           <Pressable
+            accessibilityLabel={workspace.chooseCountry}
             accessibilityRole="button"
-            className="min-h-11 flex-1 items-center justify-center rounded-control border border-control"
-            onPress={() => onChange({
-              ...createDefaultJobFilters(),
-              query: filters.query,
-              sort: filters.sort,
-            })}
+            className="min-h-[58px] flex-row items-center gap-2 border-t border-line"
+            onPress={() => setPicker("country")}
           >
-            <Text className="font-body text-label font-semibold text-foreground">
-              {workspace.clearFilters}
+            <Text className="font-body text-base font-semibold text-foreground">{workspace.country}</Text>
+            <Text className="flex-1 text-right font-body text-product-body text-muted-foreground">
+              {countryLabel(filters.country)}
             </Text>
+            <ChevronDown color={theme.colors["muted-foreground"]} size={18} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            className="min-h-11 flex-[1.5] items-center justify-center rounded-pill bg-primary px-3"
-            onPress={onClose}
+            accessibilityState={{ expanded }}
+            className="min-h-11 flex-row items-center gap-2"
+            onPress={() => setExpanded(!expanded)}
           >
-            <Text className="font-body text-label font-semibold text-primary-foreground">
-              {messages.common.apply} · {resultCount}
+            <Text className="flex-1 font-body text-product-body font-semibold text-primary-deep">
+              {messages.discovery.moreFilters}
             </Text>
+            <ChevronDown size={18} color={theme.colors["primary-deep"]} />
           </Pressable>
-        </View>
-      </SafeAreaView>
-    </Modal>
+          {expanded && (
+            <>
+              <View className="flex-row flex-wrap gap-2">
+                {shortcuts.map(([shortcut, label, selected]) => (
+                  <FilterChip
+                    key={shortcut}
+                    label={label}
+                    selected={selected}
+                    onPress={() => {
+                      onShortcut(shortcut);
+                      onChange(toggleDiscoveryShortcut(filters, shortcut));
+                    }}
+                  />
+                ))}
+              </View>
+              {section({
+                key: "areas",
+                label: jobs.areas,
+                options: values(items, (item) => item.taxonomy?.areas ?? []),
+              })}
+              {section({
+                key: "employmentTypes",
+                label: jobs.employmentTypes,
+                options: values(items, (item) => item.taxonomy?.employmentTypes ?? []),
+              })}
+              {section({
+                key: "languages",
+                label: jobs.languages,
+                options: values(items, (item) => item.taxonomy?.languages ?? []),
+              })}
+              {(["region", "repository"] as const).map((key) => {
+                const options = values(items, (item) => [
+                  key === "region" ? item.jobLocation?.region : item.repository,
+                ]);
+                return (
+                  options.length > 0 && (
+                    <View key={key} className="gap-3">
+                      <Text className="font-body text-base font-semibold text-foreground">
+                        {key === "region" ? jobs.regions : jobs.repositories}
+                      </Text>
+                      <View className="flex-row flex-wrap gap-2">
+                        {options.map((value) => (
+                          <FilterChip
+                            key={value}
+                            label={key === "region" ? formatGeography(value, locale) : value}
+                            selected={filters[key] === value}
+                            onPress={() =>
+                              onChange({
+                                ...filters,
+                                [key]: filters[key] === value ? "all" : value,
+                                country: key === "region" ? "all" : filters.country,
+                              })
+                            }
+                          />
+                        ))}
+                      </View>
+                    </View>
+                  )
+                );
+              })}
+              {section({
+                key: "authors",
+                label: jobs.authors,
+                options: values(items, (item) => [item.author.handle]),
+              })}
+            </>
+          )}
+        </>
+      )}
+    </Sheet>
   );
 }

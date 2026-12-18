@@ -1,0 +1,1 @@
+Filtra las ofertas de React Native en remoto y sigue la búsqueda para ver las novedades desde tu última visita. Abre una oferta y vuelve al mismo punto de la lista. También puedes compartir la búsqueda con los filtros aplicados.

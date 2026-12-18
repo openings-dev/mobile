@@ -7,12 +7,12 @@ on:
       version_name:
         description: Version matching the release source
         required: true
-        default: "0.1.11"
+        default: "0.1.12"
         type: string
       build_number:
         description: Explicit unused Apple build number
         required: true
-        default: "3"
+        default: "4"
         type: string
 
 permissions:
@@ -28,8 +28,8 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 90
     env:
-      VERSION_NAME: ${{ inputs.version_name || '0.1.11' }}
-      BUILD_NUMBER: ${{ inputs.build_number || '3' }}
+      VERSION_NAME: ${{ inputs.version_name || '0.1.12' }}
+      BUILD_NUMBER: ${{ inputs.build_number || '4' }}
       FASTLANE_SKIP_UPDATE_CHECK: "1"
       FASTLANE_OPT_OUT_USAGE: "1"
       FASTLANE_HIDE_CHANGELOG: "1"

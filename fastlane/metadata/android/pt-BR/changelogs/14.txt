@@ -1,0 +1,1 @@
+Filtre as vagas remotas de React Native e acompanhe a busca para ver o que surgiu desde sua última visita. Abra uma vaga e volte ao mesmo ponto da lista. Você também pode compartilhar a busca com os filtros aplicados.

@@ -103,8 +103,8 @@ android {
         applicationId 'dev.openings.mobile'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "13").toInteger()
-        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.1.11"
+        versionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "14").toInteger()
+        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.1.12"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }

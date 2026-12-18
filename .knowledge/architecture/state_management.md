@@ -12,9 +12,16 @@ the corresponding NativeWind runtime variables. `OpeningsCatalogProvider` expose
 a TanStack Query-backed catalog shared by the three tabs, including progressive
 batches and refresh state.
 
-`CandidateStateProvider` owns version-2 saved IDs, viewed IDs, and the previous
+`CandidateStateProvider` owns version-3 saved IDs, viewed IDs, and the previous
 visit timestamp. It validates AsyncStorage content before hydration and persists
 only device-local state. The root error boundary owns only tree recovery.
+
+`DiscoveryProvider` keeps the live search in the application stack and stores
+the one followed search under `openings:followed-search` in AsyncStorage. The
+version-1 record contains country, work models and technologies. It excludes
+search text and device history. Saving or removing a search takes effect once
+the write succeeds. New matches use the previous visit, viewed IDs and followed
+criteria, independently of notification consent.
 
 ## Ownership order
 

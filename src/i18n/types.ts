@@ -1,6 +1,50 @@
 import type { SupportedLocale } from "@openingshq/core";
 
 export interface FoundationMessages {
+  discovery: {
+    preferences: string;
+    local: string;
+    menu: string;
+    days: string;
+    job: string;
+    jobs: string;
+    showJobs: string;
+    community: string;
+    communities: string;
+    author: string;
+    authors: string;
+    posts: string;
+    suggestions: string;
+    moreFilters: string;
+    back: string;
+    viewAll: string;
+    emptySaved: string;
+    emptyNew: string;
+    end: string;
+    saved: string;
+    viewSaved: string;
+    undo: string;
+    about: string;
+    sources: string;
+    hideSources: string;
+    reportReason: string;
+    closed: string;
+    incorrect: string;
+    broken: string;
+    review: string;
+    follow: string;
+    followAction: string;
+    following: string;
+    unfollow: string;
+    edit: string;
+    visit: string;
+    followIntro: string;
+    followHelp: string;
+    shareHelp: string;
+    openSearch: string;
+    openError: string;
+    worldwide: string;
+  };
   safety: {
     blockAuthor: string;
     blockConfirm: string;

@@ -4,6 +4,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { JobDetailActions } from "@/components/job-detail-actions";
 import { ThemeProvider } from "@/contexts/theme";
 
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+
 jest.mock("@react-native-async-storage/async-storage", () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
@@ -11,6 +13,8 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 
 const LABELS = {
   actions: "Actions",
+  back: "Back to jobs",
+  sources: "View data sources",
   blockAuthor: "Block author",
   closeActions: "Close job actions",
   openOriginal: "Open original listing",
@@ -22,6 +26,8 @@ const LABELS = {
 async function renderActions(isSaved = false) {
   const actions = {
     onBlockAuthor: jest.fn(),
+    onBack: jest.fn(),
+    onSources: jest.fn(),
     onOpenOriginal: jest.fn(),
     onReport: jest.fn(),
     onShare: jest.fn(),
@@ -31,6 +37,7 @@ async function renderActions(isSaved = false) {
   const screen = await render(
     <ThemeProvider>
       <JobDetailActions
+        title="Role"
         isSaved={isSaved}
         labels={isSaved ? { ...LABELS, save: "Remove saved job" } : LABELS}
         onHeightChange={onHeightChange}
@@ -49,11 +56,11 @@ describe("JobDetailActions", () => {
     jest.mocked(AsyncStorage.setItem).mockResolvedValue();
   });
 
-  it("keeps only the primary action and action chooser in the compact dock", async () => {
+  it("keeps the primary action and quick access controls available", async () => {
     const { actions, onHeightChange, screen } = await renderActions();
 
     expect(screen.getByText("Open original listing")).toBeTruthy();
-    expect(screen.getByText("Actions")).toBeTruthy();
+    expect(screen.getByLabelText("Actions")).toBeTruthy();
     expect(screen.queryByText("Share job")).toBeNull();
     expect(screen.queryByText("Save job")).toBeNull();
     expect(screen.queryByText("Report a problem")).toBeNull();
@@ -70,7 +77,7 @@ describe("JobDetailActions", () => {
   it("opens and dismisses the secondary action sheet", async () => {
     const { screen } = await renderActions();
 
-    await fireEvent.press(screen.getByText("Actions"));
+    await fireEvent.press(screen.getByLabelText("Actions"));
 
     expect(screen.getByText("Share job")).toBeTruthy();
     expect(screen.getByText("Save job")).toBeTruthy();
@@ -79,7 +86,7 @@ describe("JobDetailActions", () => {
     await fireEvent.press(screen.getByLabelText("Close job actions"));
     expect(screen.queryByText("Share job")).toBeNull();
 
-    await fireEvent.press(screen.getByText("Actions"));
+    await fireEvent.press(screen.getByLabelText("Actions"));
     await fireEvent(screen.getByTestId("job-detail-action-sheet"), "requestClose");
     expect(screen.queryByText("Share job")).toBeNull();
   });
@@ -87,12 +94,13 @@ describe("JobDetailActions", () => {
   it.each([
     ["Block author", "onBlockAuthor"],
     ["Share job", "onShare"],
+    ["View data sources", "onSources"],
     ["Save job", "onToggleSaved"],
     ["Report a problem", "onReport"],
   ] as const)("closes the sheet after choosing %s", async (label, callback) => {
     const { actions, screen } = await renderActions();
 
-    await fireEvent.press(screen.getByText("Actions"));
+    await fireEvent.press(screen.getByLabelText("Actions"));
     const onDismiss = screen.getByTestId("job-detail-action-sheet").props.onDismiss;
     await fireEvent.press(screen.getByText(label));
 
@@ -105,9 +113,9 @@ describe("JobDetailActions", () => {
   it("exposes the saved action as selected", async () => {
     const { screen } = await renderActions(true);
 
-    await fireEvent.press(screen.getByText("Actions"));
+    await fireEvent.press(screen.getByLabelText("Actions"));
 
-    expect(screen.getByLabelText("Remove saved job").props.accessibilityState).toEqual({
+    expect(screen.getAllByLabelText("Remove saved job")[0]!.props.accessibilityState).toEqual({
       selected: true,
     });
   });

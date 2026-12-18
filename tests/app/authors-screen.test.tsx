@@ -12,14 +12,32 @@ jest.mock("@/contexts/openings-catalog", () => ({ useOpeningsCatalog: jest.fn() 
 describe("AuthorsScreen", () => {
   it("derives authors from jobs and searches by handle", async () => {
     jest.mocked(useOpeningsCatalog).mockReturnValue({
-      communities: [], error: null, generatedAt: null, isIncremental: false, isLoading: false, isRefreshing: false, loadedPages: 1,
-      opportunities: [makeOpportunity("1"), makeOpportunity("2", { author: { avatarUrl: null, handle: "bob", id: "bob", name: "Bob" } })],
-      refresh: jest.fn(), status: null, totalPages: 1, totalResults: 2,
+      communities: [],
+      error: null,
+      generatedAt: null,
+      isIncremental: false,
+      isLoading: false,
+      isRefreshing: false,
+      loadedPages: 1,
+      opportunities: [
+        makeOpportunity("1"),
+        makeOpportunity("2", { author: { avatarUrl: null, handle: "bob", id: "bob", name: "Bob" } }),
+      ],
+      refresh: jest.fn(),
+      status: null,
+      totalPages: 1,
+      totalResults: 2,
     });
     const screen = await render(
-      <LocaleProvider><ThemeProvider><AuthorsScreen /></ThemeProvider></LocaleProvider>,
+      <LocaleProvider>
+        <ThemeProvider>
+          <AuthorsScreen />
+        </ThemeProvider>
+      </LocaleProvider>,
     );
 
+    expect(screen.getByText("2 authors")).toBeTruthy();
+    expect(screen.getByLabelText("Sort")).toBeTruthy();
     expect(screen.getByText("@alice")).toBeTruthy();
     expect(screen.getByText("@bob")).toBeTruthy();
     await fireEvent.changeText(screen.getByPlaceholderText("Search authors or handles"), "bob");

@@ -1,1 +1,1 @@
-Veja os dados essenciais de cada vaga e abra a publicação original no GitHub para consultar os detalhes. As vagas salvas acompanham as atualizações do catálogo. Você também pode solicitar a remoção na própria vaga.
+Filtre as vagas remotas de React Native e acompanhe a busca para ver o que surgiu desde sua última visita. Abra uma vaga e volte ao mesmo ponto da lista. Você também pode compartilhar a busca com os filtros aplicados.

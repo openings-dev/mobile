@@ -1,3 +1,5 @@
+import { formatGeography, formatOpportunityTag } from "@/domain/openings/presentation";
+import type { FoundationMessages } from "@/i18n/types";
 import type { JobFilters } from "@/domain/openings/types";
 
 export type DiscoveryShortcut =
@@ -37,15 +39,10 @@ export interface ActiveJobFilter {
 }
 
 function toggleValue(values: string[], value: string): string[] {
-  return values.includes(value)
-    ? values.filter((entry) => entry !== value)
-    : [...values, value];
+  return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
 }
 
-export function toggleDiscoveryShortcut(
-  filters: JobFilters,
-  shortcut: DiscoveryShortcut,
-): JobFilters {
+export function toggleDiscoveryShortcut(filters: JobFilters, shortcut: DiscoveryShortcut): JobFilters {
   switch (shortcut) {
     case "remote":
       return { ...filters, workModels: toggleValue(filters.workModels, "remote") };
@@ -78,6 +75,8 @@ export function countModalFilters(filters: JobFilters): number {
     filters.repository === "all" ? 0 : 1,
     filters.region === "all" ? 0 : 1,
     filters.authors.length,
+    filters.technologies.length,
+    filters.country === "all" ? 0 : 1,
     filters.workModels.length,
     filters.areas.length,
     filters.seniority.length,
@@ -90,10 +89,7 @@ export function countModalFilters(filters: JobFilters): number {
   ].reduce((total, count) => total + count, 0);
 }
 
-function activeValues(
-  kind: ActiveJobFilterKind,
-  values: string[],
-): ActiveJobFilter[] {
+function activeValues(kind: ActiveJobFilterKind, values: string[]): ActiveJobFilter[] {
   return values.map((value) => ({
     id: `${kind}:${value}`,
     kind,
@@ -127,23 +123,22 @@ export function getActiveJobFilters(filters: JobFilters): ActiveJobFilter[] {
     ...activeValues("language", filters.languages),
     ...(filters.freshnessDays === null
       ? []
-      : [{ id: `freshness:${filters.freshnessDays}`, kind: "freshness" as const, value: String(filters.freshnessDays) }]),
-    ...(filters.savedOnly
-      ? [{ id: "saved:true", kind: "saved" as const, value: "true" }]
-      : []),
-    ...(filters.newOnly
-      ? [{ id: "new:true", kind: "new" as const, value: "true" }]
-      : []),
+      : [
+          {
+            id: `freshness:${filters.freshnessDays}`,
+            kind: "freshness" as const,
+            value: String(filters.freshnessDays),
+          },
+        ]),
+    ...(filters.savedOnly ? [{ id: "saved:true", kind: "saved" as const, value: "true" }] : []),
+    ...(filters.newOnly ? [{ id: "new:true", kind: "new" as const, value: "true" }] : []),
     ...(filters.sort !== "newest"
       ? [{ id: `sort:${filters.sort}`, kind: "sort" as const, value: filters.sort }]
       : []),
   ];
 }
 
-export function removeActiveJobFilter(
-  filters: JobFilters,
-  item: ActiveJobFilter,
-): JobFilters {
+export function removeActiveJobFilter(filters: JobFilters, item: ActiveJobFilter): JobFilters {
   switch (item.kind) {
     case "query":
       return { ...filters, query: "" };
@@ -177,5 +172,33 @@ export function removeActiveJobFilter(
       return { ...filters, newOnly: false };
     case "sort":
       return { ...filters, sort: "newest" };
+  }
+}
+
+export function activeLabel(filter: ActiveJobFilter, messages: FoundationMessages, locale: string): string {
+  const workspace = messages.jobs.workspace;
+  switch (filter.kind) {
+    case "saved":
+      return workspace.savedJobs;
+    case "new":
+      return workspace.newSinceVisit;
+    case "freshness":
+      return messages.discovery.days.replace("{days}", filter.value);
+    case "sort":
+      return filter.value === "oldest" ? messages.jobs.oldest : messages.jobs.updatedSort;
+    case "technology-match":
+      return messages.jobs.technologies;
+    case "country":
+    case "region":
+      return formatGeography(filter.value, locale);
+    case "employment":
+    case "seniority":
+    case "work-model":
+    case "area":
+    case "language":
+    case "technology":
+      return formatOpportunityTag(filter.value, locale);
+    default:
+      return filter.value;
   }
 }

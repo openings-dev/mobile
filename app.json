@@ -3,7 +3,7 @@
     "name": "Openings",
     "slug": "openings",
     "scheme": "openings",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "icon": "./assets/images/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -21,7 +21,7 @@
         "FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED": true,
         "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED": false
       },
-      "buildNumber": "3",
+      "buildNumber": "4",
       "icon": {
         "light": "./assets/images/ios-icon.png",
         "dark": "./assets/images/ios-icon.png"
@@ -54,8 +54,8 @@
     "android": {
       "package": "dev.openings.mobile",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 13,
-      "predictiveBackGestureEnabled": true,
+      "versionCode": 14,
+      "predictiveBackGestureEnabled": false,
       "icon": "./assets/images/icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",

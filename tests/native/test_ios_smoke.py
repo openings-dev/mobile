@@ -78,13 +78,31 @@ class SimulatorSmokeTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "interface"):
                 smoke.wait_for_interface("device", 123, self.root / "screen.png", Path("reader"), attempts=2)
 
-    def test_current_search_screen_with_analytics_prompt_is_ready(self):
-        visible = ["openings.dev", "Search jobs", "All countries", "Stack / Technology", "More", "Improve Openings", "Decline analytics"]
+    def test_current_search_screen_with_notification_prompt_is_ready(self):
+        visible = ["Star on GitHub", "Jobs", "Job title, stack or company", "7 days",
+                   "51 jobs", "Most recent", "New job alerts", "Not now"]
         with patch.object(smoke, "read_screen_text", return_value=visible), patch.object(smoke.time, "sleep"), patch.object(smoke.os, "kill"):
             smoke.wait_for_interface("device", 123, self.root / "screen.png", Path("reader"), attempts=1)
 
+    def test_search_does_not_depend_on_remote_jobs_or_a_specific_result_count(self):
+        for visible in (["Jobs", "Job title, stack or…", "Most recent"],
+                        ["Star on GitHub", "7 days", "1 job"]):
+            with self.subTest(visible=visible), patch.object(smoke, "read_screen_text", return_value=visible), patch.object(smoke.time, "sleep"), patch.object(smoke.os, "kill"):
+                smoke.wait_for_interface("device", 123, self.root / "screen.png", Path("reader"), attempts=1)
+
+    def test_header_alone_or_an_error_is_not_a_ready_search_screen(self):
+        for visible in (["Star on GitHub", "Jobs", "New job alerts"],
+                        ["Job title, stack or company", "7 days"],
+                        ["7 days", "0 jobs", "Most recent", "The public Openings data could not be loaded.", "Try again"],
+                        ["Job title, stack or company", "Most recent", "Openings could not start"]):
+            with self.subTest(visible=visible), patch.object(smoke, "read_screen_text", return_value=visible), patch.object(smoke.time, "sleep"), patch.object(smoke.os, "kill"):
+                with self.assertRaisesRegex(RuntimeError, "interface"):
+                    smoke.wait_for_interface("device", 123, self.root / "screen.png", Path("reader"), attempts=1)
+
     def test_waits_for_navigation_after_initial_loading_screen(self):
-        with patch.object(smoke, "read_screen_text", side_effect=[["9:41"], ["Discover Saved jobs", "Remote", "All countries"]], create=True) as screen, patch.object(smoke.time, "sleep"), patch.object(smoke.os, "kill") as alive:
+        loading = ["Jobs", "7 days", "0 jobs", "Most recent", "Loading public data…"]
+        ready = ["Jobs", "Remote", "7 days", "Most recent"]
+        with patch.object(smoke, "read_screen_text", side_effect=[loading, ready]) as screen, patch.object(smoke.time, "sleep"), patch.object(smoke.os, "kill") as alive:
             smoke.wait_for_interface("device", 123, self.root / "screen.png", Path("reader"), attempts=2)
         self.assertEqual(screen.call_count, 2)
         self.assertEqual(alive.call_count, 2)

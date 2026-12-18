@@ -1,8 +1,8 @@
-import { BriefcaseBusiness, Clock3, MapPin } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { useWindowDimensions, Text, View } from "react-native";
 
+import { ActionButton } from "@/components/action-button";
 import { EntityAvatar } from "@/components/entity-avatar";
-import { useAppTheme } from "@/contexts/theme";
+import { useLocale } from "@/contexts/locale";
 
 interface ProfileHeroProps {
   activityLabel: string;
@@ -13,50 +13,44 @@ interface ProfileHeroProps {
   status?: string;
   subtitle: string;
   title: string;
+  onShare: () => void;
+  onOpen: () => void;
+  openLabel: string;
 }
 
 export function ProfileHero(props: ProfileHeroProps): React.ReactNode {
-  const { theme } = useAppTheme();
+  const { messages } = useLocale();
+  const { width, fontScale } = useWindowDimensions();
   return (
-    <View className="mx-16 gap-6">
-      <View className="flex-row items-center gap-16">
+    <View className="mx-5 gap-16 rounded-floating border border-line bg-paper p-5">
+      <View className="flex-row items-center gap-3">
         <EntityAvatar name={props.title} size="large" uri={props.avatarUrl} />
         <View className="min-w-0 flex-1 gap-1.5">
-          {props.status ? (
-            <View className="mb-1 min-h-6 self-start justify-center rounded-pill bg-primary-soft px-3">
-              <Text className="font-body text-metadata font-semibold text-primary-deep">
-                {props.status}
-              </Text>
-            </View>
-          ) : null}
-          <Text accessibilityRole="header" className="font-display text-[32px] font-semibold leading-[34px] tracking-[-1px] text-foreground" numberOfLines={3}>
+          <Text
+            accessibilityRole="header"
+            className="font-display text-card-title font-semibold text-foreground"
+          >
             {props.title}
           </Text>
-          <Text className="font-mono text-label text-muted-foreground" numberOfLines={2}>
+          <Text selectable className="font-mono text-label text-primary-deep">
             {props.subtitle}
           </Text>
         </View>
       </View>
-      <View className="gap-16 rounded-card border border-line bg-surface-muted p-5">
-        <View className="flex-row items-center gap-2 border-b border-line pb-16">
-          <BriefcaseBusiness accessibilityElementsHidden size={19} strokeWidth={1.8} color={theme.colors["primary-deep"]} />
-          <Text className="font-mono text-card-title font-semibold text-primary-deep">
-            {props.countLabel}
-          </Text>
+      <View className="gap-1">
+        <Text className="font-body text-product-body text-muted-foreground">
+          {[props.countLabel, props.location, props.status].filter(Boolean).join("  ·  ")}
+        </Text>
+        <Text className="font-body text-sm text-muted-foreground">
+          {props.activityLabel} · {props.activityValue}
+        </Text>
+      </View>
+      <View className={width / fontScale < 410 ? "gap-2" : "flex-row gap-2"}>
+        <View className="grow">
+          <ActionButton primary icon="external-link" label={props.openLabel} onPress={props.onOpen} />
         </View>
-        {props.location ? (
-          <View className="flex-row items-center gap-2">
-            <MapPin accessibilityElementsHidden size={16} strokeWidth={1.8} color={theme.colors["primary-deep"]} />
-            <Text className="min-w-0 flex-1 font-body text-label text-foreground">
-              {props.location}
-            </Text>
-          </View>
-        ) : null}
-        <View className="flex-row items-center gap-2">
-          <Clock3 accessibilityElementsHidden size={16} strokeWidth={1.8} color={theme.colors["primary-deep"]} />
-          <Text className="min-w-0 flex-1 font-body text-label text-foreground">
-            {props.activityLabel}: {props.activityValue}
-          </Text>
+        <View className="grow">
+          <ActionButton icon="share-2" label={messages.common.share} onPress={props.onShare} />
         </View>
       </View>
     </View>

@@ -1,0 +1,1 @@
+Cherchez des postes en télétravail avec React Native et suivez la recherche pour voir les nouvelles offres depuis votre dernière visite. Ouvrez une offre puis retrouvez votre place dans la liste. Vous pouvez aussi partager la recherche avec ses filtres.

@@ -1,9 +1,4 @@
-import type {
-  AuthorSummary,
-  DirectoryFilters,
-  JobFilters,
-  Opportunity,
-} from "./types";
+import type { AuthorSummary, DirectoryFilters, JobFilters, Opportunity } from "./types";
 
 export function normalizeDiscoveryText(value: string): string {
   return value
@@ -63,6 +58,7 @@ export function filterAndSortJobs(
           item.jobLocation?.displayText,
           ...item.tags,
           ...Object.values(taxonomy ?? {}).flat(),
+          ...(taxonomy?.technologies.map((term) => term.replace(/-/g, " ")) ?? []),
         ]
           .filter(Boolean)
           .join(" "),
@@ -79,15 +75,17 @@ export function filterAndSortJobs(
           ? filters.technologies.every((technology) => technologies.includes(technology))
           : filters.technologies.some((technology) => technologies.includes(technology)));
       const publishedAt = Date.parse(item.createdAt);
-      const freshnessAge = item.freshness?.ageDays ??
-        Math.max(0, (Date.now() - publishedAt) / 86_400_000);
+      const freshnessAge = item.freshness?.ageDays ?? Math.max(0, (Date.now() - publishedAt) / 86_400_000);
       return (
         (!query || haystack.includes(query)) &&
         matchesRepository &&
         (filters.region === "all" || item.jobLocation?.region === filters.region) &&
         (filters.country === "all" || item.jobLocation?.country === filters.country) &&
         intersects(filters.authors, [item.author.handle]) &&
-        intersects(filters.workModels, taxonomy?.workModels ?? []) &&
+        intersects(
+          filters.workModels,
+          taxonomy?.workModels.length ? taxonomy.workModels : [item.jobLocation?.workModel ?? ""],
+        ) &&
         intersects(filters.areas, taxonomy?.areas ?? []) &&
         matchesTechnologies &&
         intersects(filters.seniority, taxonomy?.seniority ?? []) &&
@@ -121,8 +119,7 @@ function mostFrequent(values: (string | undefined)[]): string | undefined {
     counts.set(known, (counts.get(known) ?? 0) + 1);
   });
   return [...counts.entries()].sort(
-    ([left, leftCount], [right, rightCount]) =>
-      rightCount - leftCount || left.localeCompare(right),
+    ([left, leftCount], [right, rightCount]) => rightCount - leftCount || left.localeCompare(right),
   )[0]?.[0];
 }
 
@@ -152,17 +149,18 @@ export function deriveAuthors(opportunities: Opportunity[]): AuthorSummary[] {
     })
     .sort(
       (left, right) =>
-        right.opportunitiesCount - left.opportunitiesCount ||
-        left.handle.localeCompare(right.handle),
+        right.opportunitiesCount - left.opportunitiesCount || left.handle.localeCompare(right.handle),
     );
 }
 
-export function filterAndSortDirectory<T extends {
-  country?: string;
-  lastPostedAt: string | null;
-  opportunitiesCount: number;
-  region?: string;
-}>(
+export function filterAndSortDirectory<
+  T extends {
+    country?: string;
+    lastPostedAt: string | null;
+    opportunitiesCount: number;
+    region?: string;
+  },
+>(
   items: T[],
   filters: DirectoryFilters,
   searchValues: (item: T) => string[],
@@ -174,8 +172,7 @@ export function filterAndSortDirectory<T extends {
       (item) =>
         (filters.region === "all" || item.region === filters.region) &&
         (filters.country === "all" || item.country === filters.country) &&
-        (!query ||
-          normalizeDiscoveryText(searchValues(item).join(" ")).includes(query)),
+        (!query || normalizeDiscoveryText(searchValues(item).join(" ")).includes(query)),
     )
     .sort((left, right) => {
       if (filters.sort === "name") {
@@ -185,8 +182,7 @@ export function filterAndSortDirectory<T extends {
         return Date.parse(right.lastPostedAt ?? "") - Date.parse(left.lastPostedAt ?? "");
       }
       return (
-        right.opportunitiesCount - left.opportunitiesCount ||
-        identity(left).localeCompare(identity(right))
+        right.opportunitiesCount - left.opportunitiesCount || identity(left).localeCompare(identity(right))
       );
     });
 }
@@ -214,8 +210,7 @@ export function findSimilarJobs(
     }))
     .sort(
       (left, right) =>
-        right.score - left.score ||
-        Date.parse(right.item.createdAt) - Date.parse(left.item.createdAt),
+        right.score - left.score || Date.parse(right.item.createdAt) - Date.parse(left.item.createdAt),
     )
     .slice(0, limit)
     .map(({ item }) => item);

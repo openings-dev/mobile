@@ -6,10 +6,12 @@ import { ThemeProvider } from "@/contexts/theme";
 describe("PreferencePopover", () => {
   it("marks the active option and returns the selected value", async () => {
     const onSelect = jest.fn();
+    const onClose = jest.fn();
     const screen = await render(
       <ThemeProvider>
         <PreferencePopover
-          onClose={jest.fn()}
+          onClose={onClose}
+          closeLabel="Close"
           onSelect={onSelect}
           options={[
             { label: "English", value: "en" },
@@ -22,9 +24,7 @@ describe("PreferencePopover", () => {
       </ThemeProvider>,
     );
 
-    expect(
-      screen.getByLabelText("English").props.accessibilityState,
-    ).toEqual({ selected: true });
+    expect(screen.getByLabelText("English").props.accessibilityState).toEqual({ selected: true });
     fireEvent.press(screen.getByLabelText("Português"));
     expect(onSelect).toHaveBeenCalledWith("pt-BR");
   });

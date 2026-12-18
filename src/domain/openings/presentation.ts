@@ -1,9 +1,6 @@
 import type { Opportunity } from "./types";
 
-export type OpportunityCardTagCategory =
-  | "neutral"
-  | "seniority"
-  | "technology";
+export type OpportunityCardTagCategory = "neutral" | "seniority" | "technology";
 
 export interface OpportunityCardTag {
   category: OpportunityCardTagCategory;
@@ -24,6 +21,24 @@ export interface VisibleResultRange {
 
 const LOCALIZED_TAG_LABELS = {
   de: {
+    "data-ai": "Daten und KI",
+    contractor: "Freiberuflich",
+    employee: "Festanstellung",
+    "full-time": "Vollzeit",
+    "part-time": "Teilzeit",
+    en: "Englisch",
+    pt: "Portugiesisch",
+    es: "Spanisch",
+    de: "Deutsch",
+    fr: "Französisch",
+    it: "Italienisch",
+    leadership: "Führung",
+    support: "Support",
+    product: "Produkt",
+    brazil: "Brasilien",
+    "united-states": "Vereinigte Staaten",
+    "north-america": "Nordamerika",
+    "south-america": "Südamerika",
     especialista: "Spezialist",
     estagio: "Praktikum / Trainee",
     hybrid: "Hybrid",
@@ -37,6 +52,24 @@ const LOCALIZED_TAG_LABELS = {
     staff: "Staff",
   },
   en: {
+    "data-ai": "Data & AI",
+    contractor: "Contractor",
+    employee: "Employee",
+    "full-time": "Full-time",
+    "part-time": "Part-time",
+    en: "English",
+    pt: "Portuguese",
+    es: "Spanish",
+    de: "German",
+    fr: "French",
+    it: "Italian",
+    leadership: "Leadership",
+    support: "Support",
+    product: "Product",
+    brazil: "Brazil",
+    "united-states": "United States",
+    "north-america": "North America",
+    "south-america": "South America",
     especialista: "Specialist",
     estagio: "Internship / trainee",
     hybrid: "Hybrid",
@@ -50,6 +83,24 @@ const LOCALIZED_TAG_LABELS = {
     staff: "Staff",
   },
   es: {
+    "data-ai": "Datos e IA",
+    contractor: "Contratista",
+    employee: "Empleo asalariado",
+    "full-time": "Tiempo completo",
+    "part-time": "Tiempo parcial",
+    en: "Inglés",
+    pt: "Portugués",
+    es: "Español",
+    de: "Alemán",
+    fr: "Francés",
+    it: "Italiano",
+    leadership: "Liderazgo",
+    support: "Soporte",
+    product: "Producto",
+    brazil: "Brasil",
+    "united-states": "Estados Unidos",
+    "north-america": "América del Norte",
+    "south-america": "América del Sur",
     especialista: "Especialista",
     estagio: "Pasantía / Trainee",
     hybrid: "Híbrido",
@@ -63,6 +114,24 @@ const LOCALIZED_TAG_LABELS = {
     staff: "Staff",
   },
   fr: {
+    "data-ai": "Données et IA",
+    contractor: "Prestataire",
+    employee: "Salariat",
+    "full-time": "Temps plein",
+    "part-time": "Temps partiel",
+    en: "Anglais",
+    pt: "Portugais",
+    es: "Espagnol",
+    de: "Allemand",
+    fr: "Français",
+    it: "Italien",
+    leadership: "Direction",
+    support: "Assistance",
+    product: "Produit",
+    brazil: "Brésil",
+    "united-states": "États-Unis",
+    "north-america": "Amérique du Nord",
+    "south-america": "Amérique du Sud",
     especialista: "Spécialiste",
     estagio: "Stage / Trainee",
     hybrid: "Hybride",
@@ -76,6 +145,24 @@ const LOCALIZED_TAG_LABELS = {
     staff: "Staff",
   },
   it: {
+    "data-ai": "Dati e IA",
+    contractor: "Collaborazione esterna",
+    employee: "Lavoro dipendente",
+    "full-time": "Tempo pieno",
+    "part-time": "Tempo parziale",
+    en: "Inglese",
+    pt: "Portoghese",
+    es: "Spagnolo",
+    de: "Tedesco",
+    fr: "Francese",
+    it: "Italiano",
+    leadership: "Leadership",
+    support: "Assistenza",
+    product: "Prodotto",
+    brazil: "Brasile",
+    "united-states": "Stati Uniti",
+    "north-america": "America del Nord",
+    "south-america": "America del Sud",
     especialista: "Specialista",
     estagio: "Stage / Trainee",
     hybrid: "Ibrido",
@@ -89,6 +176,24 @@ const LOCALIZED_TAG_LABELS = {
     staff: "Staff",
   },
   pt: {
+    "data-ai": "Dados e IA",
+    contractor: "Prestação de serviços",
+    employee: "Emprego formal",
+    "full-time": "Tempo integral",
+    "part-time": "Meio período",
+    en: "Inglês",
+    pt: "Português",
+    es: "Espanhol",
+    de: "Alemão",
+    fr: "Francês",
+    it: "Italiano",
+    leadership: "Liderança",
+    support: "Suporte",
+    product: "Produto",
+    brazil: "Brasil",
+    "united-states": "Estados Unidos",
+    "north-america": "América do Norte",
+    "south-america": "América do Sul",
     especialista: "Especialista",
     estagio: "Estágio / Trainee",
     hybrid: "Híbrido",
@@ -112,6 +217,7 @@ const UNIVERSAL_TAG_LABELS: Record<string, string> = {
   csharp: "C#",
   "data-engineering": "Data Engineering",
   "data-science": "Data Science",
+  "devops-sre": "DevOps / SRE",
   django: "Django",
   docker: "Docker",
   dotnet: ".NET",
@@ -179,9 +285,8 @@ export function formatOpportunityTag(value: string, locale: string): string {
   const localeKey = locale.toLocaleLowerCase().startsWith("pt")
     ? "pt"
     : locale.toLocaleLowerCase().split("-")[0];
-  const labels = LOCALIZED_TAG_LABELS[
-    localeKey as keyof typeof LOCALIZED_TAG_LABELS
-  ] ?? LOCALIZED_TAG_LABELS.en;
+  const labels =
+    LOCALIZED_TAG_LABELS[localeKey as keyof typeof LOCALIZED_TAG_LABELS] ?? LOCALIZED_TAG_LABELS.en;
   const localized = labels[canonical as keyof typeof labels];
 
   if (localized) return localized;
@@ -192,8 +297,7 @@ export function formatOpportunityTag(value: string, locale: string): string {
   return canonical
     .split("-")
     .filter(Boolean)
-    .map((part) =>
-      `${part.charAt(0).toLocaleUpperCase(locale)}${part.slice(1)}`)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase(locale)}${part.slice(1)}`)
     .join(" ");
 }
 
@@ -201,9 +305,7 @@ export function buildOpportunityCardPresentation(
   item: Opportunity,
   visibleTagLimit = 3,
 ): OpportunityCardPresentation {
-  const workModel = item.taxonomy?.workModels[0]
-    ?? item.jobLocation?.workModel
-    ?? null;
+  const workModel = item.taxonomy?.workModels[0] ?? item.jobLocation?.workModel ?? null;
   const workModelKey = workModel ? tagKey(workModel) : null;
   const seen = new Set<string>();
   const tags: OpportunityCardTag[] = [];
@@ -229,19 +331,13 @@ export function buildOpportunityCardPresentation(
 
   return {
     overflowCount: Math.max(0, tags.length - supportingTags.length),
-    sourceCount: Math.max(
-      item.sources.length,
-      item.deduplication?.sourceCount ?? 0,
-    ),
+    sourceCount: Math.max(item.sources.length, item.deduplication?.sourceCount ?? 0),
     supportingTags,
     workModel,
   };
 }
 
-export function formatVisibleResultRange(
-  visibleCount: number,
-  resultCount: number,
-): VisibleResultRange {
+export function formatVisibleResultRange(visibleCount: number, resultCount: number): VisibleResultRange {
   const total = Math.max(0, Math.trunc(resultCount));
   const end = Math.min(total, Math.max(0, Math.trunc(visibleCount)));
 
@@ -249,4 +345,29 @@ export function formatVisibleResultRange(
     end,
     start: end > 0 ? 1 : 0,
   };
+}
+
+export function formatGeography(value: string, locale: string): string {
+  switch (tagKey(value)) {
+    case "brazil":
+    case "united-states":
+    case "north-america":
+    case "south-america":
+      return formatOpportunityTag(value, locale);
+    default:
+      return value;
+  }
+}
+
+export function locationLabel(item: Opportunity, worldwide: string, locale: string): string | undefined {
+  const location = item.jobLocation;
+  if (!location) return;
+  if (location.remoteScope === "worldwide" || location.remoteScope === "global") return worldwide;
+  const display = location.displayText
+    ?.split("·")
+    .map((part) => part.trim())
+    .filter((part) => part && tagKey(part) !== tagKey(location.workModel ?? ""))
+    .join(" · ");
+  const label = display || location.city || location.country;
+  return label && formatGeography(label, locale);
 }

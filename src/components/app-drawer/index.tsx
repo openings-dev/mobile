@@ -3,13 +3,18 @@ import { useRouter } from "expo-router";
 import {
   BriefcaseBusiness,
   BellOff,
-  ChevronUp,
+  ChevronRight,
+  ArrowLeft,
+  Bell,
+  Bookmark,
+  Settings,
+  Share2,
   FileLock2,
   Globe2,
   Moon,
   Sun,
   ScrollText,
-  UserRound,
+  AtSign,
   UsersRound,
   X,
 } from "lucide-react-native";
@@ -21,10 +26,14 @@ import { useBlockedAuthors } from "@/contexts/blocked-authors";
 import { AnalyticsPreference } from "@/components/analytics-preference";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { PreferencePopover, type PreferenceOption } from "@/components/preference-popover";
-import { SupportCard } from "@/components/support-card";
+import { GitHubLink, SupportCard } from "@/components/support-card";
 import { useLocale } from "@/contexts/locale";
 import { useAppTheme, type ThemePreference } from "@/contexts/theme";
-import { readNotificationConsent, subscribeNotificationConsent, type NotificationConsentState } from "@/services/notifications/consent";
+import {
+  readNotificationConsent,
+  subscribeNotificationConsent,
+  type NotificationConsentState,
+} from "@/services/notifications/consent";
 import { withdrawNotifications } from "@/services/notifications/preferences";
 
 const LOCALE_OPTIONS = [
@@ -48,13 +57,15 @@ const LOCALE_NAMES: Record<SupportedLocale, string> = {
 const DRAWER_FOOTER_PADDING = 16;
 
 interface AppDrawerProps {
+  current?: string;
   onClose: () => void;
   visible: boolean;
 }
 
-export function AppDrawer({ onClose, visible }: AppDrawerProps): React.ReactNode {
+export function AppDrawer({ onClose, visible, current }: AppDrawerProps): React.ReactNode {
   const router = useRouter();
   const { blockedHandles, hydrated, unblockAuthor } = useBlockedAuthors();
+  const [settings, setSettings] = useState(false);
   const [blockedOpen, setBlockedOpen] = useState(false);
   const [unblockPending, setUnblockPending] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
@@ -83,35 +94,70 @@ export function AppDrawer({ onClose, visible }: AppDrawerProps): React.ReactNode
   ];
   const navigationItems = [
     { href: "/jobs", icon: BriefcaseBusiness, label: messages.jobs.title },
+    { href: "/saved", icon: Bookmark, label: messages.jobs.workspace.savedJobs },
+    { href: "/new", icon: Bell, label: messages.jobs.newOnly },
     { href: "/communities", icon: UsersRound, label: messages.communities.title },
-    { href: "/authors", icon: UserRound, label: messages.authors.title },
+    { href: "/authors", icon: AtSign, label: messages.authors.title },
   ] as const;
 
   const close = () => {
+    setSettings(false);
     setBlockedOpen(false);
     setLanguageOpen(false);
     setAppearanceOpen(false);
     onClose();
   };
 
+  const open = (path: "/jobs" | "/communities" | "/authors" | "/saved" | "/new" | "/share" | "/follow") => {
+    close();
+    if (path === "/" + current) return;
+    if (path === "/jobs" || path === "/communities" || path === "/authors") router.replace(path);
+    else router.push(path);
+  };
+  const dismiss = () => {
+    if (appearanceOpen) setAppearanceOpen(false);
+    else if (languageOpen) setLanguageOpen(false);
+    else if (settings) setSettings(false);
+    else close();
+  };
+  const copy = messages.discovery;
+  const accent = theme.colors["primary-deep"];
+  const entries = [
+    {
+      icon: name === "dark" ? Moon : Sun,
+      label: messages.header.appearanceLabel,
+      detail: themeOptions.find((item) => item.value === preference)?.label,
+      onPress: () => setAppearanceOpen(true),
+    },
+    {
+      icon: Globe2,
+      label: messages.localeLabel,
+      detail: LOCALE_NAMES[locale],
+      onPress: () => setLanguageOpen(true),
+    },
+    { icon: Bell, label: messages.jobs.newOnly, detail: copy.follow, onPress: () => open("/follow") },
+    {
+      icon: Bookmark,
+      label: messages.jobs.workspace.savedJobs,
+      detail: copy.local,
+      onPress: () => open("/saved"),
+    },
+  ];
   return (
-    <Modal animationType="fade" onRequestClose={close} transparent visible={visible}>
-      <Pressable className="flex-1 flex-row justify-end bg-overlay" onPress={close}>
-        <Pressable
-          accessibilityLabel={messages.header.menu}
-          className="h-full w-[92%] max-w-[368px] border-l border-line bg-paper shadow-floating"
-          onPress={(event) => event.stopPropagation()}
-        >
+    <Modal animationType="fade" onRequestClose={dismiss} transparent visible={visible}>
+      <View className="flex-1 flex-row justify-end bg-overlay">
+        <Pressable accessible={false} onPress={close} className="absolute inset-0" />
+        <View accessibilityViewIsModal className="h-full w-full max-w-[560px] bg-paper">
           <View
             className="flex-1"
-            style={{ paddingRight: insets.right, paddingTop: insets.top }}
+            style={{ paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }}
           >
             <View className="min-h-[72px] flex-row items-center justify-between border-b border-line px-16">
-              <BrandWordmark height={32} width={176} />
+              <BrandWordmark height={32} width={149} />
               <Pressable
                 accessibilityLabel={messages.header.closeMenu}
                 accessibilityRole="button"
-                className="h-11 w-11 items-center justify-center rounded-control border border-line bg-paper"
+                className="h-11 w-11 items-center justify-center rounded-pill active:bg-primary-soft"
                 onPress={close}
               >
                 <X color={theme.colors.foreground} size={20} strokeWidth={1.8} />
@@ -121,132 +167,202 @@ export function AppDrawer({ onClose, visible }: AppDrawerProps): React.ReactNode
             <ScrollView
               className="flex-1"
               contentContainerClassName="grow"
+              key={settings ? "settings" : "menu"}
               testID="app-drawer-scroll"
             >
-              <View className="gap-1 p-16">
-                {navigationItems.map((item) => {
-                  const Icon = item.icon;
+              {!settings ? (
+                <>
+                  <View className="px-16 pt-6">
+                    {navigationItems.map(({ href, icon: Icon, label }) => {
+                      const selected = href === "/" + current;
+                      return (
+                        <Pressable
+                          key={href}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
+                          className={`min-h-[54px] flex-row items-center gap-16 rounded-control px-3 active:opacity-60 ${selected ? "bg-primary-soft" : ""}`}
+                          onPress={() => open(href)}
+                        >
+                          <Icon color={accent} size={21} strokeWidth={1.8} />
+                          <Text className="flex-1 font-body text-base font-semibold text-foreground">
+                            {label}
+                          </Text>
+                          <ChevronRight color={theme.colors["muted-foreground"]} size={19} />
+                        </Pressable>
+                      );
+                    })}
+                    <View className="mx-2 my-3 border-t border-line" />
+                    {[
+                      { icon: Settings, label: copy.preferences, onPress: () => setSettings(true) },
+                      {
+                        icon: Share2,
+                        label: messages.jobs.workspace.shareSearch,
+                        onPress: () => open("/share"),
+                      },
+                    ].map(({ icon: Icon, label, onPress }) => (
+                      <Pressable
+                        key={label}
+                        accessibilityRole="button"
+                        className="min-h-[54px] flex-row items-center gap-16 rounded-control px-3 active:bg-primary-soft"
+                        onPress={onPress}
+                      >
+                        <Icon color={accent} size={21} strokeWidth={1.8} />
+                        <Text className="flex-1 font-body text-base font-semibold text-foreground">
+                          {label}
+                        </Text>
+                        <ChevronRight color={theme.colors["muted-foreground"]} size={19} />
+                      </Pressable>
+                    ))}
+                  </View>
+                  <View
+                    className="mt-auto px-6 pt-6"
+                    style={{ paddingBottom: insets.bottom + DRAWER_FOOTER_PADDING }}
+                    testID="app-drawer-footer"
+                  >
+                    <SupportCard />
+                  </View>
+                </>
+              ) : (
+                <View className="gap-5 p-5" style={{ paddingBottom: insets.bottom + DRAWER_FOOTER_PADDING }}>
+                  <Pressable
+                    className="min-h-11 flex-row items-center gap-2"
+                    accessibilityRole="button"
+                    onPress={() => setSettings(false)}
+                  >
+                    <ArrowLeft color={accent} size={18} />
+                    <Text className="font-body text-product-body font-semibold text-primary-deep">
+                      {copy.menu}
+                    </Text>
+                  </Pressable>
+                  <View className="gap-2">
+                    <Text
+                      accessibilityRole="header"
+                      className="font-display text-[31px] font-semibold tracking-[-1px] text-foreground"
+                    >
+                      {copy.preferences}
+                    </Text>
+                    <Text className="font-body text-product-body text-muted-foreground">{copy.local}</Text>
+                  </View>
+                  <View className="rounded-floating border border-line px-5">
+                    {entries.map(({ icon: Icon, label, detail, onPress }, index) => (
+                      <Pressable
+                        key={label}
+                        accessibilityRole="button"
+                        accessibilityLabel={label}
+                        accessibilityValue={{ text: detail }}
+                        className={`min-h-[82px] flex-row items-center gap-3 py-3 active:opacity-75 ${index ? "border-t border-line" : ""}`}
+                        onPress={onPress}
+                      >
+                        <Icon color={accent} size={21} strokeWidth={1.8} />
+                        <View className="flex-1 gap-1">
+                          <Text className="font-body text-base font-semibold text-foreground">{label}</Text>
+                          <Text className="font-body text-sm text-muted-foreground">{detail}</Text>
+                        </View>
+                        <ChevronRight size={19} color={theme.colors["muted-foreground"]} />
+                      </Pressable>
+                    ))}
+                  </View>
+                  <GitHubLink />
+                  <View className="gap-1">
+                    {(
+                      [
+                        { icon: FileLock2, kind: "privacy", label: messages.legal.privacy },
+                        { icon: ScrollText, kind: "terms", label: messages.legal.terms },
+                      ] as const
+                    ).map((item) => {
+                      const Icon = item.icon;
 
-                  return (
+                      return (
+                        <Pressable
+                          accessibilityRole="button"
+                          className="min-h-11 flex-row items-center gap-3 rounded-control px-3"
+                          key={item.kind}
+                          onPress={() => {
+                            router.push({
+                              pathname: "/web-content",
+                              params: { kind: item.kind },
+                            });
+                            close();
+                          }}
+                        >
+                          <Icon color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
+                          <Text className="font-body text-product-body font-medium text-foreground">
+                            {item.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <View className="gap-2">
                     <Pressable
                       accessibilityRole="button"
-                      className="min-h-11 flex-row items-center gap-3 rounded-control px-3"
-                      key={item.href}
-                      onPress={() => {
-                        router.replace(item.href);
-                        close();
-                      }}
+                      accessibilityState={{ expanded: blockedOpen }}
+                      className="min-h-11 justify-center rounded-control px-3"
+                      onPress={() => setBlockedOpen(!blockedOpen)}
                     >
-                      <Icon color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
                       <Text className="font-body text-product-body font-medium text-foreground">
-                        {item.label}
+                        {messages.safety.blockedAuthors}
                       </Text>
                     </Pressable>
-                  );
-                })}
-              </View>
-
-              <View
-                className="mt-auto gap-3 border-t border-line bg-surface px-16 pt-16"
-                style={{ paddingBottom: insets.bottom + DRAWER_FOOTER_PADDING }}
-                testID="app-drawer-footer"
-              >
-                <View className="gap-1">
-                  {([
-                    { icon: FileLock2, kind: "privacy", label: messages.legal.privacy },
-                    { icon: ScrollText, kind: "terms", label: messages.legal.terms },
-                  ] as const).map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <Pressable
-                        accessibilityRole="button"
-                        className="min-h-11 flex-row items-center gap-3 rounded-control px-3"
-                        key={item.kind}
-                        onPress={() => {
-                          router.push({
-                            pathname: "/web-content",
-                            params: { kind: item.kind },
-                          });
-                          close();
-                        }}
-                      >
-                        <Icon
-                          color={theme.colors["muted-foreground"]}
-                          size={18}
-                          strokeWidth={1.8}
-                        />
-                        <Text className="font-body text-product-body font-medium text-foreground">
-                          {item.label}
+                    {blockedOpen ? (
+                      <View className="gap-2 px-3">
+                        <Text className="font-body text-metadata text-muted-foreground">
+                          {messages.safety.blockedDescription}
                         </Text>
-                      </Pressable>
-                    );
-                  })}
+                        {blockedHandles.size === 0 ? (
+                          <Text className="font-body text-metadata text-muted-foreground">
+                            {hydrated ? messages.safety.noneBlocked : messages.common.loading}
+                          </Text>
+                        ) : null}
+                        {[...blockedHandles].sort().map((handle) => (
+                          <Pressable
+                            key={handle}
+                            accessibilityRole="button"
+                            className="min-h-11 justify-center rounded-control border border-line bg-paper px-3 py-2 disabled:opacity-50"
+                            disabled={unblockPending !== null}
+                            onPress={() => {
+                              setUnblockPending(handle);
+                              void unblockAuthor(handle)
+                                .catch(() => Alert.alert(messages.safety.storageError))
+                                .finally(() => setUnblockPending(null));
+                            }}
+                          >
+                            <Text className="font-body text-label text-foreground">
+                              {messages.safety.unblock.replace("{handle}", handle)}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                    ) : null}
+                  </View>
+                  <AnalyticsPreference />
+                  {notificationConsent === "granted" ? (
+                    <Pressable
+                      accessibilityLabel={messages.notificationConsent.disable}
+                      accessibilityRole="button"
+                      className="min-h-11 flex-row items-center gap-3 rounded-control border border-line bg-paper px-3 disabled:opacity-50"
+                      disabled={notificationPending}
+                      onPress={() => {
+                        setNotificationPending(true);
+                        void withdrawNotifications()
+                          .then((succeeded) => {
+                            if (!succeeded) setNotificationPending(false);
+                          })
+                          .catch(() => setNotificationPending(false));
+                      }}
+                    >
+                      <BellOff color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
+                      <Text className="font-body text-product-body font-medium text-foreground">
+                        {messages.notificationConsent.disable}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
-                <View className="gap-2">
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: blockedOpen }} className="min-h-11 justify-center rounded-control px-3" onPress={() => setBlockedOpen(!blockedOpen)}>
-                    <Text className="font-body text-product-body font-medium text-foreground">{messages.safety.blockedAuthors}</Text>
-                  </Pressable>
-                  {blockedOpen ? <View className="gap-2 px-3">
-                    <Text className="font-body text-metadata text-muted-foreground">{messages.safety.blockedDescription}</Text>
-                    {blockedHandles.size === 0 ? <Text className="font-body text-metadata text-muted-foreground">{hydrated ? messages.safety.noneBlocked : messages.common.loading}</Text> : null}
-                    {[...blockedHandles].sort().map((handle) => <Pressable key={handle} accessibilityRole="button" className="min-h-11 justify-center rounded-control border border-line bg-paper px-3 py-2 disabled:opacity-50" disabled={unblockPending !== null} onPress={() => {
-                      setUnblockPending(handle);
-                      void unblockAuthor(handle).catch(() => Alert.alert(messages.safety.storageError)).finally(() => setUnblockPending(null));
-                    }}><Text className="font-body text-label text-foreground">{messages.safety.unblock.replace("{handle}", handle)}</Text></Pressable>)}
-                  </View> : null}
-                </View>
-                <SupportCard />
-                <AnalyticsPreference />
-                {notificationConsent === "granted" ? (
-                  <Pressable
-                    accessibilityLabel={messages.notificationConsent.disable}
-                    accessibilityRole="button"
-                    className="min-h-11 flex-row items-center gap-3 rounded-control border border-line bg-paper px-3 disabled:opacity-50"
-                    disabled={notificationPending}
-                    onPress={() => {
-                      setNotificationPending(true);
-                      void withdrawNotifications().then((succeeded) => {
-                        if (!succeeded) setNotificationPending(false);
-                      }).catch(() => setNotificationPending(false));
-                    }}
-                  >
-                    <BellOff color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
-                    <Text className="font-body text-product-body font-medium text-foreground">
-                      {messages.notificationConsent.disable}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                <View className="flex-row gap-2">
-                  <Pressable
-                    accessibilityLabel={messages.header.appearanceLabel}
-                    accessibilityRole="button"
-                    className="h-11 w-11 items-center justify-center rounded-control border border-line bg-paper"
-                    onPress={() => setAppearanceOpen(true)}
-                  >
-                    {name === "dark" ? (
-                      <Moon color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
-                    ) : (
-                      <Sun color={theme.colors["muted-foreground"]} size={18} strokeWidth={1.8} />
-                    )}
-                  </Pressable>
-                  <Pressable
-                    accessibilityLabel={messages.localeLabel}
-                    accessibilityRole="button"
-                    className="h-11 min-w-0 flex-1 flex-row items-center gap-2 rounded-control border border-primary/40 bg-primary-soft px-3"
-                    onPress={() => setLanguageOpen(true)}
-                  >
-                    <Globe2 color={theme.colors["primary-deep"]} size={17} strokeWidth={1.8} />
-                    <Text className="min-w-0 flex-1 font-body text-metadata font-medium text-foreground">
-                      {LOCALE_NAMES[locale]}
-                    </Text>
-                    <ChevronUp color={theme.colors["muted-foreground"]} size={16} strokeWidth={1.6} />
-                  </Pressable>
-                </View>
-              </View>
+              )}
             </ScrollView>
           </View>
           <PreferencePopover
+            closeLabel={messages.common.close}
             onClose={() => setLanguageOpen(false)}
             onSelect={(nextLocale) => {
               setLocale(nextLocale);
@@ -258,6 +374,7 @@ export function AppDrawer({ onClose, visible }: AppDrawerProps): React.ReactNode
             visible={languageOpen}
           />
           <PreferencePopover
+            closeLabel={messages.common.close}
             onClose={() => setAppearanceOpen(false)}
             onSelect={(nextPreference) => {
               setPreference(nextPreference);
@@ -268,8 +385,8 @@ export function AppDrawer({ onClose, visible }: AppDrawerProps): React.ReactNode
             title={messages.header.appearanceTitle}
             visible={appearanceOpen}
           />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

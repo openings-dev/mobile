@@ -1,7 +1,9 @@
-import { Check, X } from "lucide-react-native";
+import { Check } from "lucide-react-native";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, Text, View } from "react-native";
+import { Sheet } from "@/components/sheet";
+import { SearchField } from "@/components/search-field";
+import { normalizeDiscoveryText } from "@/domain/openings/discovery";
 
 import { useAppTheme } from "@/contexts/theme";
 
@@ -12,6 +14,7 @@ export interface SelectionOption<TValue extends string> {
 }
 
 interface SelectionSheetProps<TValue extends string> {
+  searchLabel?: string;
   applyLabel: string;
   clearLabel: string;
   closeLabel: string;
@@ -25,7 +28,12 @@ interface SelectionSheetProps<TValue extends string> {
   visible: boolean;
 }
 
-export function SelectionSheet<TValue extends string>({
+export function SelectionSheet<TValue extends string>(props: SelectionSheetProps<TValue>): React.ReactNode {
+  return props.visible ? <SelectionContent {...props} /> : null;
+}
+
+function SelectionContent<TValue extends string>({
+  searchLabel,
   applyLabel,
   clearLabel,
   closeLabel,
@@ -41,6 +49,11 @@ export function SelectionSheet<TValue extends string>({
   const { theme } = useAppTheme();
   const [draftValues, setDraftValues] = useState<TValue[]>([...selectedValues]);
 
+  const [search, setSearch] = useState("");
+  const visibleOptions = options.filter(({ label }) =>
+    normalizeDiscoveryText(label).includes(normalizeDiscoveryText(search)),
+  );
+
   const select = (value: TValue) => {
     if (mode === "single") {
       onApply([value]);
@@ -49,100 +62,25 @@ export function SelectionSheet<TValue extends string>({
     }
 
     setDraftValues((current) =>
-      current.includes(value)
-        ? current.filter((entry) => entry !== value)
-        : [...current, value],
+      current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value],
     );
   };
 
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={onClose}
-      onShow={() => setDraftValues([...selectedValues])}
-      presentationStyle="pageSheet"
+    <Sheet
+      title={title}
+      closeLabel={closeLabel}
+      onClose={onClose}
       visible={visible}
-    >
-      <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
-        <View className="min-h-14 flex-row items-center justify-between border-b border-line bg-paper px-16">
-          <Text
-            accessibilityRole="header"
-            className="flex-1 font-display text-card-title font-semibold text-foreground"
-          >
-            {title}
-          </Text>
-          <Pressable
-            accessibilityLabel={closeLabel}
-            accessibilityRole="button"
-            className="h-11 w-11 items-center justify-center rounded-control"
-            onPress={onClose}
-          >
-            <X accessibilityElementsHidden size={20} strokeWidth={1.8} color={theme.colors.foreground} />
-          </Pressable>
-        </View>
-        <ScrollView className="flex-1" contentContainerClassName="p-16">
-          {options.length === 0 ? (
-            <Text className="py-12 text-center font-body text-product-body text-muted-foreground">
-              {emptyLabel}
-            </Text>
-          ) : (
-            <View className="overflow-hidden rounded-card border border-line bg-paper">
-              {options.map((option, index) => {
-                const selected = draftValues.includes(option.value);
-
-                return (
-                  <Pressable
-                    key={option.value}
-                    accessibilityLabel={option.label}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    className={index === 0
-                      ? "min-h-[52px] flex-row items-center gap-3 px-16"
-                      : "min-h-[52px] flex-row items-center gap-3 border-t border-line px-16"}
-                    onPress={() => select(option.value)}
-                  >
-                    <Text
-                      className={selected
-                        ? "flex-1 font-body text-product-body font-semibold text-foreground"
-                        : "flex-1 font-body text-product-body text-foreground"}
-                    >
-                      {option.label}
-                    </Text>
-                    {typeof option.count === "number" ? (
-                      <Text className="font-mono text-metadata text-muted-foreground">
-                        {option.count}
-                      </Text>
-                    ) : null}
-                    <View
-                      className={selected
-                        ? "h-7 w-7 items-center justify-center rounded-pill bg-primary"
-                        : "h-7 w-7 items-center justify-center rounded-pill border border-control"}
-                    >
-                      {selected ? (
-                        <Check
-                          accessibilityElementsHidden
-                          size={16}
-                          strokeWidth={1.8}
-                          color={theme.colors["primary-foreground"]}
-                        />
-                      ) : null}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
-        </ScrollView>
-        {mode === "multiple" ? (
+      footer={
+        mode === "multiple" ? (
           <View className="flex-row gap-3 border-t border-line bg-paper p-5">
             <Pressable
               accessibilityRole="button"
               className="min-h-11 flex-1 items-center justify-center rounded-control border border-control"
               onPress={() => setDraftValues([])}
             >
-              <Text className="font-body text-label font-semibold text-foreground">
-                {clearLabel}
-              </Text>
+              <Text className="font-body text-label font-semibold text-foreground">{clearLabel}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -152,13 +90,70 @@ export function SelectionSheet<TValue extends string>({
                 onClose();
               }}
             >
-              <Text className="font-body text-label font-semibold text-primary-foreground">
-                {applyLabel}
-              </Text>
+              <Text className="font-body text-label font-semibold text-primary-foreground">{applyLabel}</Text>
             </Pressable>
           </View>
-        ) : null}
-      </SafeAreaView>
-    </Modal>
+        ) : null
+      }
+    >
+      {searchLabel && (
+        <SearchField value={search} label={searchLabel} placeholder={searchLabel} onChangeText={setSearch} />
+      )}
+      {visibleOptions.length === 0 ? (
+        <Text className="py-12 text-center font-body text-product-body text-muted-foreground">
+          {emptyLabel}
+        </Text>
+      ) : (
+        <View className="bg-paper">
+          {visibleOptions.map((option, index) => {
+            const selected = draftValues.includes(option.value);
+
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityLabel={option.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                className={
+                  index === 0
+                    ? "min-h-[52px] flex-row items-center gap-3 py-2"
+                    : "min-h-[52px] flex-row items-center gap-3 border-t border-line py-2"
+                }
+                onPress={() => select(option.value)}
+              >
+                <Text
+                  className={
+                    selected
+                      ? "flex-1 font-body text-product-body font-semibold text-foreground"
+                      : "flex-1 font-body text-product-body text-foreground"
+                  }
+                >
+                  {option.label}
+                </Text>
+                {typeof option.count === "number" ? (
+                  <Text className="font-mono text-metadata text-muted-foreground">{option.count}</Text>
+                ) : null}
+                <View
+                  className={
+                    selected
+                      ? "h-7 w-7 items-center justify-center rounded-pill bg-primary"
+                      : "h-7 w-7 items-center justify-center rounded-pill border border-control"
+                  }
+                >
+                  {selected ? (
+                    <Check
+                      accessibilityElementsHidden
+                      size={16}
+                      strokeWidth={1.8}
+                      color={theme.colors["primary-foreground"]}
+                    />
+                  ) : null}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </Sheet>
   );
 }
