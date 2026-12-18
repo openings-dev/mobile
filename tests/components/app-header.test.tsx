@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 import { SafeAreaProvider, type Metrics } from "react-native-safe-area-context";
 
 import { BlockedAuthorsProvider } from "@/contexts/blocked-authors";
@@ -36,7 +36,9 @@ function renderAppHeader(metrics: Metrics = DEFAULT_METRICS) {
     <SafeAreaProvider initialMetrics={metrics}>
       <LocaleProvider>
         <ThemeProvider>
-          <BlockedAuthorsProvider><AppHeader /></BlockedAuthorsProvider>
+          <BlockedAuthorsProvider>
+            <AppHeader />
+          </BlockedAuthorsProvider>
         </ThemeProvider>
       </LocaleProvider>
     </SafeAreaProvider>,
@@ -56,10 +58,36 @@ describe("AppHeader", () => {
     jest.mocked(AsyncStorage.setItem).mockResolvedValue();
   });
 
+  it("opens the web project directly from the visible header", async () => {
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    const screen = await renderAppHeader();
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText("Star on GitHub"));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith("https://github.com/openings-dev/web");
+    open.mockRestore();
+  });
+
+  it("links directly to saved jobs, updates and sharing", async () => {
+    const screen = await renderAppHeader();
+    for (const [title, path] of [
+      ["Saved jobs", "/saved"],
+      ["New for you", "/new"],
+      ["Share search", "/share"],
+    ] as const) {
+      await fireEvent.press(screen.getByLabelText("Open navigation menu"));
+      await fireEvent.press(screen.getByText(title));
+      expect(mockPush).toHaveBeenCalledWith(path);
+    }
+  });
+
   it("restores a blocked author from the existing navigation menu", async () => {
-    jest.mocked(AsyncStorage.getItem).mockImplementation(async (key) => key === "openings:blocked-authors" ? '["alice"]' : null);
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementation(async (key) => (key === "openings:blocked-authors" ? '["alice"]' : null));
     const screen = await renderAppHeader();
     await fireEvent.press(await screen.findByLabelText("Open navigation menu"));
+    await fireEvent.press(screen.getByText("Preferences"));
     await fireEvent.press(screen.getByText("Blocked authors"));
     await fireEvent.press(await screen.findByRole("button", { name: "Unblock @alice" }));
     expect(await screen.findByText("No blocked authors.")).toBeTruthy();
@@ -67,13 +95,16 @@ describe("AppHeader", () => {
   });
 
   it("lets a granted user withdraw job alerts without leaving browsing", async () => {
-    jest.mocked(AsyncStorage.getItem).mockImplementation(async (key) => (
-      key === "openings:notification-consent"
-        ? JSON.stringify({ version: 2, state: "granted", updatedAt: "2026-09-16T12:00:00.000Z" })
-        : null
-    ));
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementation(async (key) =>
+        key === "openings:notification-consent"
+          ? JSON.stringify({ version: 2, state: "granted", updatedAt: "2026-09-16T12:00:00.000Z" })
+          : null,
+      );
     const screen = await renderAppHeader();
     await fireEvent.press(await screen.findByLabelText("Open navigation menu"));
+    await fireEvent.press(screen.getByText("Preferences"));
     await fireEvent.press(await screen.findByRole("button", { name: "Disable job alerts" }));
     await waitFor(() => expect(mockWithdrawNotifications).toHaveBeenCalledTimes(1));
   });
@@ -91,7 +122,8 @@ describe("AppHeader", () => {
     expect(screen.getByText("Communities")).toBeTruthy();
     expect(screen.getByText("Authors")).toBeTruthy();
     expect(screen.getByText("Support openings.dev")).toBeTruthy();
-    expect(screen.getByText("Star on GitHub")).toBeTruthy();
+    expect(screen.getAllByText("Star on GitHub").length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByText("Preferences"));
     expect(screen.getByText("Privacy policy")).toBeTruthy();
     expect(screen.getByText("Terms of service")).toBeTruthy();
     expect(screen.getByLabelText("Language")).toBeTruthy();
@@ -114,6 +146,7 @@ describe("AppHeader", () => {
     const screen = await renderAppHeader();
 
     await fireEvent.press(await screen.findByLabelText("Open navigation menu"));
+    await fireEvent.press(screen.getByText("Preferences"));
     await fireEvent.press(screen.getByText("Privacy policy"));
 
     expect(mockPush).toHaveBeenCalledWith({
@@ -149,21 +182,18 @@ describe("AppHeader", () => {
     const footer = within(scrollView).getByTestId("app-drawer-footer");
 
     expect(scrollView.props.contentContainerClassName).toBe("grow");
-    expect(StyleSheet.flatten(footer.props.style)).toEqual(
-      expect.objectContaining({ paddingBottom: 50 }),
-    );
+    expect(StyleSheet.flatten(footer.props.style)).toEqual(expect.objectContaining({ paddingBottom: 50 }));
   });
 
   it("keeps drawer preferences inside one native modal host on iOS", async () => {
     const screen = await renderAppHeader();
 
     await fireEvent.press(await screen.findByLabelText("Open navigation menu"));
+    await fireEvent.press(screen.getByText("Preferences"));
     await fireEvent.press(screen.getByLabelText("Language"));
 
     const visibleNativeModalHosts = screen.container.queryAll(
-      (element) =>
-        element.props.visible === true &&
-        typeof element.props.onRequestClose === "function",
+      (element) => element.props.visible === true && typeof element.props.onRequestClose === "function",
     );
 
     expect(screen.getByText("Choose language")).toBeTruthy();

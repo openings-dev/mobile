@@ -1,1 +1,1 @@
-Consulta los datos básicos de cada oferta y abre la publicación original en GitHub para ver los detalles. Las ofertas guardadas se actualizan con el catálogo. También puedes solicitar que se retire una oferta desde su ficha.
+Filtra las ofertas de React Native en remoto y sigue la búsqueda para ver las novedades desde tu última visita. Abre una oferta y vuelve al mismo punto de la lista. También puedes compartir la búsqueda con los filtros aplicados.

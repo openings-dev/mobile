@@ -7,6 +7,7 @@ export default defineConfig([
     ignores: [
       ".bundle/**",
       ".expo/**",
+      ".github/modernize/.runtime/**",
       "android/**",
       "coverage/**",
       "dist/**",

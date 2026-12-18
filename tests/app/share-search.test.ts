@@ -15,15 +15,22 @@ describe("buildWebDiscoveryUrl", () => {
     };
 
     expect(buildWebDiscoveryUrl(filters)).toBe(
-      "https://openings.dev/?country=Brazil&workModels=remote&technologies=react&freshness=30&search=frontend&sort=updated",
+      "https://openings.dev/opportunities/?country=Brazil&workModels=remote&technologies=react&freshness=30&search=frontend&sort=updated",
+    );
+  });
+
+  it("uses the supported website locale in the canonical link", () => {
+    expect(buildWebDiscoveryUrl(createDefaultJobFilters(), "pt-BR")).toBe(
+      "https://openings.dev/pt/opportunities/",
     );
   });
 
   it.each(["job@example.org", "USD 20k", "WhatsApp +55 11 99999-0000"])(
     "omits contact details and pay terms from shared searches",
     (query) => {
-      expect(buildWebDiscoveryUrl({ ...createDefaultJobFilters(), query, country: "Brazil" }))
-        .toBe("https://openings.dev/?country=Brazil");
+      expect(buildWebDiscoveryUrl({ ...createDefaultJobFilters(), query, country: "Brazil" })).toBe(
+        "https://openings.dev/opportunities/?country=Brazil",
+      );
     },
   );
 
@@ -34,7 +41,7 @@ describe("buildWebDiscoveryUrl", () => {
       savedOnly: true,
     });
 
-    expect(url).toBe("https://openings.dev/");
+    expect(url).toBe("https://openings.dev/opportunities/");
     expect(url).not.toContain("new");
     expect(url).not.toContain("saved");
   });

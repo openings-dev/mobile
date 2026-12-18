@@ -21,22 +21,19 @@ The repository currently provides a tested native discovery application:
 - header-only routes for Jobs, Communities, and Authors plus root-stack detail routes;
 - persisted system, light, and dark appearance selection;
 - persisted six-language selection with device detection and English fallback;
-- a canonical branded application header with a right-side menu drawer as the sole
-  catalog navigator, GitHub support card, and compact language and appearance
-  popovers;
+- a branded header with a visible Star on GitHub link, menu and device preferences;
 - complete typed product messages for six locales;
 - a localized application error boundary with an accessible retry;
 - validated, bounded-batch loading of the public schema-6 snapshot;
-- a native web-parity Jobs workspace with search, country and stack selectors,
-  removable active filters, sharing, sorting, and a result toolbar;
-- a native More sheet containing discovery shortcuts, complete structured filters,
-  result count, clear behavior, and accessible selection state;
-- a device-local New matches callout with persistent dismissal and filter action;
+- a Jobs workspace with search suggestions, quick choices, removable filters,
+  sharing and sorting;
+- a native filter sheet with a live count and searchable technology and country choices;
+- saved jobs and new matches with a device-local followed search;
 - local result paging, refresh, empty, incremental, and error states;
 - community activity and geography discovery plus native community profiles;
 - author derivation and discovery plus native author profiles;
 - native job details with Data confidence, similar roles, source links, HTTPS
-  validation, sharing, reporting, and a measured fixed action dock;
+  validation, sharing, reporting, and a fixed action dock;
 - versioned device-local saved and viewed job state through AsyncStorage;
 - local integration with `@openingshq/core` and
   `@openingshq/design-tokens`;

@@ -24,8 +24,30 @@ describe("CommunitiesScreen", () => {
       status: {
         generatedAt: "2026-09-01T12:00:00Z",
         items: [
-          { country: "Brazil", countryCode: "BR", lastPostedAt: "2026-09-01T12:00:00Z", lastSuccessfulSyncAt: "2026-09-01T12:00:00Z", name: "active", openOpportunities: 2, region: "South America", repository: "active/jobs", repositoryUrl: "https://github.com/active/jobs", state: "healthy" },
-          { country: "Brazil", countryCode: "BR", lastPostedAt: null, lastSuccessfulSyncAt: "2026-09-01T12:00:00Z", name: "quiet", openOpportunities: 0, region: "South America", repository: "quiet/jobs", repositoryUrl: "https://github.com/quiet/jobs", state: "no-openings" },
+          {
+            country: "Brazil",
+            countryCode: "BR",
+            lastPostedAt: "2026-09-01T12:00:00Z",
+            lastSuccessfulSyncAt: "2026-09-01T12:00:00Z",
+            name: "active",
+            openOpportunities: 2,
+            region: "South America",
+            repository: "active/jobs",
+            repositoryUrl: "https://github.com/active/jobs",
+            state: "healthy",
+          },
+          {
+            country: "Brazil",
+            countryCode: "BR",
+            lastPostedAt: null,
+            lastSuccessfulSyncAt: "2026-09-01T12:00:00Z",
+            name: "quiet",
+            openOpportunities: 0,
+            region: "South America",
+            repository: "quiet/jobs",
+            repositoryUrl: "https://github.com/quiet/jobs",
+            state: "no-openings",
+          },
         ],
         totals: { communities: 2, errors: 0, healthy: 1, noOpenings: 1 },
       },
@@ -33,11 +55,17 @@ describe("CommunitiesScreen", () => {
       totalResults: 0,
     });
     const screen = await render(
-      <LocaleProvider><ThemeProvider><CommunitiesScreen /></ThemeProvider></LocaleProvider>,
+      <LocaleProvider>
+        <ThemeProvider>
+          <CommunitiesScreen />
+        </ThemeProvider>
+      </LocaleProvider>,
     );
 
     expect(screen.getByText("active/jobs")).toBeTruthy();
     expect(screen.queryByText("quiet/jobs")).toBeNull();
+    expect(screen.getByText("1 community")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Filters"));
     await fireEvent.press(screen.getByText("No openings · 1"));
     expect(screen.getByText("quiet/jobs")).toBeTruthy();
   });

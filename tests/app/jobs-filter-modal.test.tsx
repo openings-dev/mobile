@@ -28,24 +28,47 @@ function Harness({ onClose }: { onClose: () => void }): React.ReactNode {
 }
 
 describe("JobsFilterModal", () => {
-  it("keeps discovery shortcuts inside More and applies them accessibly", async () => {
+  it("keeps discovery shortcuts in the filter sheet and applies them accessibly", async () => {
     const onClose = jest.fn();
     const screen = await render(<Harness onClose={onClose} />);
 
-    expect(screen.getByText("Discover")).toBeTruthy();
+    expect(screen.getByText("Technologies")).toBeTruthy();
     expect(screen.getByText("Remote")).toBeTruthy();
-    expect(screen.getByText("Internships")).toBeTruthy();
-    expect(screen.getByText("React")).toBeTruthy();
-    expect(screen.getByText("Data & AI")).toBeTruthy();
-    expect(screen.getByText("DevOps")).toBeTruthy();
-
+    expect(screen.getByText("React Native")).toBeTruthy();
+    expect(screen.getByText("Senior")).toBeTruthy();
+    expect(screen.getByText("All countries")).toBeTruthy();
     await fireEvent.press(screen.getByText("Remote"));
-    expect(screen.getByText("Remote").parent?.props.accessibilityState).toEqual({
+    expect(screen.getByLabelText("Remote")?.props.accessibilityState).toEqual({
       selected: true,
     });
 
-    await fireEvent.press(screen.getByText("Show results · 2"));
+    await fireEvent.press(screen.getByRole("button", { name: "View 2 jobs" }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it.each([
+    [0, "Ver 0 vagas"],
+    [1, "Ver 1 vaga"],
+    [51, "Ver 51 vagas"],
+  ] as const)("shows the compact Portuguese action for %i matches", async (count, label) => {
+    const screen = await render(
+      <ThemeProvider>
+        <JobsFilterModal
+          filters={createDefaultJobFilters()}
+          items={[makeOpportunity("mobile")]}
+          locale="pt-BR"
+          messages={messages["pt-BR"]}
+          onChange={jest.fn()}
+          onClose={jest.fn()}
+          onShortcut={jest.fn()}
+          open
+          resultCount={count}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    expect(screen.getByText(label).props.accessibilityLiveRegion).toBe("polite");
   });
 
   it("clears modal filters without losing the public search query", async () => {
@@ -70,11 +93,13 @@ describe("JobsFilterModal", () => {
       </ThemeProvider>,
     );
 
-    await fireEvent.press(screen.getByText("Clear filters"));
+    await fireEvent.press(screen.getByText("Clear"));
 
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
-      query: "frontend",
-      workModels: [],
-    }));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: "frontend",
+        workModels: [],
+      }),
+    );
   });
 });

@@ -23,9 +23,18 @@ def wait_for_interface(identifier, pid, screenshot, reader, attempts=12):
         time.sleep(5)
         os.kill(pid, 0)
         text = read_screen_text(identifier, screenshot, reader)
-        content = " ".join(text).casefold()
-        labels = ("search jobs", "stack / technology", "all countries", "discover", "saved jobs", "remote")
-        if sum(label in content for label in labels) >= 2:
+        content = " ".join(" ".join(text).casefold().split())
+        # Search and sorting controls remain visible while loading and on errors.
+        if any(message in content for message in (
+            "loading public data", "openings could not start", "could not be loaded",
+            "you appear to be offline", "try again",
+        )):
+            continue
+        # Require both parts of the Jobs screen. The placeholder may truncate on
+        # compact phones, and suggested technologies depend on the live catalog.
+        search_visible = "job title" in content or re.search(r"\b7\s*days\b", content)
+        results_visible = "most recent" in content or re.search(r"\b\d+\s*jobs?\b", content)
+        if search_visible and results_visible:
             return
     raise RuntimeError("Openings interface did not reach its job search screen")
 

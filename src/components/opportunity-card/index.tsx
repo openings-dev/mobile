@@ -1,21 +1,16 @@
-import {
-  ArrowUpRight,
-  Bookmark,
-  BriefcaseBusiness,
-  CalendarDays,
-  GitBranch,
-  MapPin,
-} from "lucide-react-native";
+import { Bookmark, BookmarkCheck, MapPin } from "lucide-react-native";
+import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { EntityAvatar } from "@/components/entity-avatar";
+import { SavedNotice } from "@/components/saved-notice";
 import { useLocale } from "@/contexts/locale";
 import { useAppTheme } from "@/contexts/theme";
-import { formatDate } from "@/domain/openings/formatting";
+import { formatShortDate } from "@/domain/openings/formatting";
 import {
   buildOpportunityCardPresentation,
   formatOpportunityTag,
-  type OpportunityCardTagCategory,
+  locationLabel,
 } from "@/domain/openings/presentation";
 import type { Opportunity } from "@/domain/openings/types";
 
@@ -31,301 +26,144 @@ interface OpportunityCardProps {
   onToggleSaved: () => void;
 }
 
-function tagClasses(category: OpportunityCardTagCategory): string {
-  switch (category) {
-    case "seniority":
-      return "min-h-6 justify-center rounded-pill bg-primary-soft px-3";
-    case "technology":
-      return "min-h-6 justify-center rounded-pill bg-info px-3";
-    case "neutral":
-      return "min-h-6 justify-center rounded-pill bg-surface-muted px-3";
-  }
-}
-
-function tagTextClasses(category: OpportunityCardTagCategory): string {
-  switch (category) {
-    case "seniority":
-      return "font-body text-metadata font-medium text-primary-deep";
-    case "technology":
-      return "font-body text-metadata font-medium text-info-foreground";
-    case "neutral":
-      return "font-body text-metadata text-muted-foreground";
-  }
+export function JobFacts({ item }: { item: Opportunity }): React.ReactNode {
+  const { messages, locale } = useLocale();
+  const { theme } = useAppTheme();
+  const location = locationLabel(item, messages.discovery.worldwide, locale);
+  const workModel = item.jobLocation?.workModel ?? item.taxonomy?.workModels[0];
+  const seniority = item.taxonomy?.seniority[0];
+  if (!location && !workModel && !seniority) return null;
+  return (
+    <View className="flex-row flex-wrap items-center gap-2">
+      {workModel && (
+        <View className="min-h-7 max-w-full justify-center rounded-pill bg-primary-soft px-3">
+          <Text className="font-body text-label font-semibold text-mint-foreground">
+            {formatOpportunityTag(workModel, locale)}
+          </Text>
+        </View>
+      )}
+      {seniority && (
+        <View className="min-h-7 max-w-full justify-center rounded-pill bg-surface-muted px-3">
+          <Text className="font-body text-label font-semibold text-foreground">
+            {formatOpportunityTag(seniority, locale)}
+          </Text>
+        </View>
+      )}
+      {location && (
+        <View className="max-w-full flex-row items-center gap-1">
+          <MapPin
+            color={theme.colors["muted-foreground"]}
+            size={15}
+            strokeWidth={1.8}
+            accessibilityElementsHidden
+          />
+          <Text className="shrink font-body text-label font-medium text-muted-foreground">{location}</Text>
+        </View>
+      )}
+    </View>
+  );
 }
 
 export function OpportunityCard({ item, ...props }: OpportunityCardProps): React.ReactNode {
   const { locale, messages } = useLocale();
   const { theme } = useAppTheme();
-  const date = formatDate(item.createdAt, locale);
-  const location = item.jobLocation?.displayText;
-  const presentation = buildOpportunityCardPresentation(item);
-  const communityName = item.community.name || item.repository;
-  const sourceLabel = messages.jobs.sourcesCount.replace(
-    "{count}",
-    presentation.sourceCount.toLocaleString(locale),
-  );
-  const moreTagsLabel = messages.jobs.moreTags.replace(
-    "{count}",
-    presentation.overflowCount.toLocaleString(locale),
-  );
+  const date = formatShortDate(item.createdAt, locale);
+  const { sourceCount } = buildOpportunityCardPresentation(item);
+  const technologies = item.taxonomy?.technologies;
+  const terms = technologies?.length ? technologies : (item.taxonomy?.areas ?? []);
+  const stack = terms
+    .slice(0, 3)
+    .map((term) => formatOpportunityTag(term, locale))
+    .join("  ·  ");
+  const name = item.community.name || item.repository;
+  const [saved, setSaved] = useState(false);
+  const dismiss = useCallback(() => setSaved(false), []);
+  const Icon = props.isSaved ? BookmarkCheck : Bookmark;
+  const badges = [
+    props.isNew && messages.jobs.newBadge,
+    item.freshness?.status === "stale" && messages.jobs.olderBadge,
+    sourceCount > 1 && messages.jobs.sourcesCount.replace("{count}", sourceCount.toLocaleString(locale)),
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
 
   return (
-    <Pressable
-      accessibilityLabel={`${messages.jobs.viewDetails}: ${item.title}`}
-      accessibilityRole="button"
-      className="relative mx-16 mb-3 gap-3 overflow-hidden rounded-card border border-line bg-paper p-16 active:bg-surface-elevated"
-      onPress={props.onPress}
-    >
-      <Pressable
-        accessibilityLabel={props.isSaved ? messages.jobs.unsave : messages.jobs.save}
-        accessibilityRole="button"
-        accessibilityState={{ selected: props.isSaved }}
-        className="absolute right-2 top-2 z-10 h-11 w-11 items-center justify-center rounded-control"
-        hitSlop={4}
-        onPress={(event) => {
-          event.stopPropagation();
-          props.onToggleSaved();
-        }}
-      >
-        <Bookmark
-          accessibilityElementsHidden
-          size={20}
-          strokeWidth={1.8}
-          color={props.isSaved
-            ? theme.colors["primary-deep"]
-            : theme.colors["muted-foreground"]}
-        />
-      </Pressable>
-
-      <View className="min-h-8 flex-row items-center gap-3 pr-12">
-        {!props.hideCommunityIdentity ? (
-          props.onCommunityPress ? (
+    <View className="mx-5 mb-[15px] gap-2">
+      <View className="rounded-card border border-line bg-paper px-5 pb-5 pt-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${messages.jobs.viewDetails}: ${item.title}`}
+          className="min-h-11 justify-center pr-10 active:opacity-60"
+          onPress={props.onPress}
+        >
+          <Text
+            numberOfLines={3}
+            className="font-display text-card-title font-semibold tracking-[-0.45px] text-foreground"
+          >
+            {item.title}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityLabel={props.isSaved ? messages.jobs.unsave : messages.jobs.save}
+          accessibilityRole="button"
+          accessibilityState={{ selected: props.isSaved }}
+          className="absolute right-2 top-2 h-11 w-11 items-center justify-center rounded-pill active:bg-primary-soft"
+          onPress={() => {
+            setSaved(!props.isSaved);
+            props.onToggleSaved();
+          }}
+        >
+          <Icon
+            accessibilityElementsHidden
+            color={theme.colors["primary-deep"]}
+            size={21}
+            strokeWidth={1.8}
+          />
+        </Pressable>
+        <View className="flex-row items-center gap-2">
+          {!props.hideCommunityIdentity && (
             <Pressable
-              accessibilityLabel={messages.jobs.showCommunityJobs.replace(
-                "{name}",
-                communityName,
-              )}
               accessibilityRole="button"
-              className="min-h-11 min-w-0 flex-row items-center gap-2 rounded-control px-1"
-              onPress={(event) => {
-                event.stopPropagation();
-                props.onCommunityPress?.();
-              }}
+              accessibilityLabel={messages.jobs.showCommunityJobs.replace("{name}", name)}
+              className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 active:opacity-60"
+              onPress={props.onCommunityPress ?? props.onPress}
             >
-              <EntityAvatar
-                name={communityName}
-                size="small"
-                uri={item.community.avatarUrl}
-              />
-              <Text
-                className="min-w-0 flex-1 font-body text-metadata font-semibold text-primary-deep"
-                numberOfLines={1}
-              >
-                {communityName}
+              <EntityAvatar name={name} size="small" uri={item.community.avatarUrl} />
+              <Text numberOfLines={1} className="shrink font-body text-sm font-medium text-muted-foreground">
+                {name}
               </Text>
             </Pressable>
-          ) : (
-            <View className="min-h-8 min-w-0 flex-row items-center gap-2">
-              <EntityAvatar
-                name={communityName}
-                size="small"
-                uri={item.community.avatarUrl}
-              />
-              <Text
-                className="min-w-0 flex-1 font-body text-metadata font-semibold text-primary-deep"
-                numberOfLines={1}
-              >
-                {communityName}
-              </Text>
-            </View>
-          )
-        ) : null}
-        {item.companyName ? (
-          <View className="min-w-0 flex-row items-center gap-1.5">
-            <BriefcaseBusiness
-              accessibilityElementsHidden
-              size={14}
-              strokeWidth={1.8}
-              color={theme.colors["muted-foreground"]}
-            />
-            <Text
-              className="min-w-0 flex-1 font-body text-metadata text-muted-foreground"
-              numberOfLines={1}
+          )}
+          {!props.hideAuthorIdentity && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.jobs.showAuthorJobs.replace("{handle}", item.author.handle)}
+              className="min-h-11 max-w-[48%] justify-center active:opacity-60"
+              onPress={props.onAuthorPress ?? props.onPress}
             >
-              {item.companyName}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View className="flex-row flex-wrap gap-1.5">
-        {props.isNew ? (
-          <View className="min-h-6 justify-center rounded-pill bg-positive px-3">
-            <Text className="font-body text-metadata font-semibold text-positive-foreground">
-              {messages.jobs.newBadge}
-            </Text>
-          </View>
-        ) : null}
-        {item.freshness?.status === "stale" ? (
-          <View className="min-h-6 justify-center rounded-pill bg-surface-muted px-3">
-            <Text className="font-body text-metadata font-medium text-muted-foreground">
-              {messages.jobs.olderBadge}
-            </Text>
-          </View>
-        ) : null}
-        {presentation.sourceCount > 1 ? (
-          <View className="min-h-6 justify-center rounded-pill bg-info px-3">
-            <Text className="font-body text-metadata font-medium text-info-foreground">
-              {sourceLabel}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View className="gap-2">
-        <Text
-          className="font-display text-card-title font-semibold tracking-tight text-foreground"
-          numberOfLines={3}
+              <Text numberOfLines={1} className="font-body text-label text-muted-foreground">
+                @{item.author.handle}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+        <Pressable
+          onPress={props.onPress}
+          accessibilityRole="button"
+          accessibilityHint={messages.jobs.viewDetails}
+          className="min-h-11 gap-5 pt-1 active:opacity-60"
         >
-          {item.title}
-        </Text>
-      </View>
-
-      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-        {presentation.workModel ? (
-          <View className="min-h-6 justify-center rounded-pill bg-positive px-3">
-            <Text className="font-body text-metadata font-medium text-positive-foreground">
-              {formatOpportunityTag(presentation.workModel, locale)}
-            </Text>
+          <JobFacts item={item} />
+          <View className="flex-row items-center justify-between gap-3">
+            <Text className="flex-1 font-body text-sm font-medium text-muted-foreground">{stack}</Text>
+            {date && <Text className="font-body text-label text-muted-foreground">{date}</Text>}
           </View>
-        ) : null}
-        {location ? (
-          <View className="min-w-0 flex-row items-center gap-1.5">
-            <MapPin
-              accessibilityElementsHidden
-              size={16}
-              strokeWidth={1.8}
-              color={theme.colors["muted-foreground"]}
-            />
-            <Text
-              className="min-w-0 flex-1 font-body text-label text-muted-foreground"
-              numberOfLines={2}
-            >
-              {location}
-            </Text>
-          </View>
-        ) : null}
+          {badges ? (
+            <Text className="font-body text-label font-medium text-primary-deep">{badges}</Text>
+          ) : null}
+        </Pressable>
       </View>
-
-      {presentation.supportingTags.length > 0 ? (
-        <View className="flex-row flex-wrap gap-1.5">
-          {presentation.supportingTags.map((tag) => (
-            <View className={tagClasses(tag.category)} key={`${tag.category}-${tag.value}`}>
-              <Text className={tagTextClasses(tag.category)}>
-                {formatOpportunityTag(tag.value, locale)}
-              </Text>
-            </View>
-          ))}
-          {presentation.overflowCount > 0 ? (
-            <View
-              accessible
-              accessibilityLabel={moreTagsLabel}
-              className="min-h-6 justify-center rounded-pill bg-surface-muted px-3"
-            >
-              <Text className="font-body text-metadata font-medium text-muted-foreground">
-                +{presentation.overflowCount.toLocaleString(locale)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View className="flex-row flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
-          {!props.hideAuthorIdentity ? (
-            props.onAuthorPress ? (
-              <Pressable
-                accessibilityLabel={messages.jobs.showAuthorJobs.replace(
-                  "{handle}",
-                  item.author.handle,
-                )}
-                accessibilityRole="button"
-                className="-my-2 min-h-11 min-w-0 flex-row items-center gap-2 rounded-control px-1"
-                onPress={(event) => {
-                  event.stopPropagation();
-                  props.onAuthorPress?.();
-                }}
-              >
-                <EntityAvatar
-                  name={item.author.name || item.author.handle}
-                  size="small"
-                  uri={item.author.avatarUrl}
-                />
-                <Text
-                  className="font-body text-metadata font-medium text-muted-foreground"
-                  numberOfLines={1}
-                >
-                  @{item.author.handle}
-                </Text>
-              </Pressable>
-            ) : (
-              <View className="min-w-0 flex-row items-center gap-2">
-                <EntityAvatar
-                  name={item.author.name || item.author.handle}
-                  size="small"
-                  uri={item.author.avatarUrl}
-                />
-                <Text
-                  className="font-body text-metadata font-medium text-muted-foreground"
-                  numberOfLines={1}
-                >
-                  @{item.author.handle}
-                </Text>
-              </View>
-            )
-          ) : null}
-          {date ? (
-            <View className="flex-row items-center gap-1.5">
-              <CalendarDays
-                accessibilityElementsHidden
-                size={14}
-                strokeWidth={1.8}
-                color={theme.colors["muted-foreground"]}
-              />
-              <Text className="font-body text-metadata text-muted-foreground">
-                {date}
-              </Text>
-            </View>
-          ) : null}
-          {!props.hideCommunityIdentity ? (
-            <View className="min-w-0 flex-row items-center gap-1.5">
-              <GitBranch
-                accessibilityElementsHidden
-                size={14}
-                strokeWidth={1.8}
-                color={theme.colors["muted-foreground"]}
-              />
-              <Text
-                className="min-w-0 flex-1 font-body text-metadata text-muted-foreground"
-                numberOfLines={1}
-              >
-                {item.repository}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        <View className="flex-row items-center gap-1">
-          <Text className="font-body text-metadata font-semibold text-primary-deep">
-            {messages.jobs.viewDetails}
-          </Text>
-          <ArrowUpRight
-            accessibilityElementsHidden
-            size={14}
-            strokeWidth={1.8}
-            color={theme.colors["primary-deep"]}
-          />
-        </View>
-      </View>
-    </Pressable>
+      {props.isSaved && saved && <SavedNotice onDismiss={dismiss} onUndo={props.onToggleSaved} />}
+    </View>
   );
 }

@@ -1,13 +1,16 @@
+import type { SupportedLocale } from "@openingshq/core";
 import { safeFact } from "@/domain/openings/indexed-opportunity";
 import type { JobFilters } from "@/domain/openings/types";
 
-const WEB_DISCOVERY_URL = "https://openings.dev/";
+export function websiteRoot(locale: SupportedLocale): string {
+  return "https://openings.dev" + (locale === "en" ? "" : "/" + locale.split("-")[0]);
+}
 
 function setList(params: URLSearchParams, key: string, values: string[]): void {
   if (values.length > 0) params.set(key, values.join(","));
 }
 
-export function buildWebDiscoveryUrl(filters: JobFilters): string {
+export function buildWebDiscoveryUrl(filters: JobFilters, locale: SupportedLocale = "en"): string {
   const params = new URLSearchParams();
 
   if (filters.repository !== "all") params.set("repository", filters.repository);
@@ -31,5 +34,5 @@ export function buildWebDiscoveryUrl(filters: JobFilters): string {
   if (filters.sort === "oldest" || filters.sort === "updated") params.set("sort", filters.sort);
 
   const query = params.toString();
-  return query ? `${WEB_DISCOVERY_URL}?${query}` : WEB_DISCOVERY_URL;
+  return `${websiteRoot(locale)}/opportunities/${query ? "?" + query : ""}`;
 }

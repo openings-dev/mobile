@@ -1,7 +1,6 @@
-import { X } from "lucide-react-native";
-import { Pressable, View } from "react-native";
+import { ArrowLeft } from "lucide-react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { BrandWordmark } from "@/components/brand-wordmark";
 import { useAppTheme } from "@/contexts/theme";
 
 interface DetailHeaderProps {
@@ -10,14 +9,31 @@ interface DetailHeaderProps {
   title: string;
 }
 
-export function DetailHeader(props: DetailHeaderProps): React.ReactNode {
+export function DetailHeader({ title, backLabel, onBack }: DetailHeaderProps): React.ReactNode {
   const { theme } = useAppTheme();
   return (
-    <View className="min-h-16 flex-row items-center justify-between gap-3 border-b border-line bg-paper px-16">
-      <BrandWordmark height={28} width={154} />
-      <Pressable accessibilityHint={props.title} accessibilityLabel={props.backLabel} accessibilityRole="button" className="h-11 w-11 items-center justify-center rounded-control border border-line bg-paper" onPress={props.onBack}>
-        <X accessibilityElementsHidden size={20} strokeWidth={1.8} color={theme.colors.foreground} />
+    <View className="mx-5 gap-1 pt-3">
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-11 flex-row items-center gap-2 active:opacity-60"
+        onPress={onBack}
+      >
+        <ArrowLeft
+          accessibilityElementsHidden
+          size={18}
+          strokeWidth={1.8}
+          color={theme.colors["primary-deep"]}
+        />
+        <Text className="shrink font-body text-product-body font-semibold text-primary-deep">
+          {backLabel}
+        </Text>
       </Pressable>
+      <Text
+        accessibilityRole="header"
+        className="font-display text-[31px] font-semibold leading-[38px] tracking-[-1px] text-foreground"
+      >
+        {title}
+      </Text>
     </View>
   );
 }

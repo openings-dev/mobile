@@ -8,12 +8,8 @@ import { useVersioning } from "@/contexts/versioning";
 export function OptionalUpdateBanner(): React.ReactNode {
   const { messages } = useLocale();
   const insets = useSafeAreaInsets();
-  const {
-    dismissOptionalUpdate,
-    mandatoryUpdate,
-    optionalStoreVersion,
-    startOptionalUpdate,
-  } = useVersioning();
+  const { dismissOptionalUpdate, mandatoryUpdate, optionalStoreVersion, startOptionalUpdate } =
+    useVersioning();
   const [pending, setPending] = useState(false);
 
   if (mandatoryUpdate || optionalStoreVersion === null) return null;
@@ -31,7 +27,7 @@ export function OptionalUpdateBanner(): React.ReactNode {
   const copy = messages.versioning;
   return (
     <View
-      className="absolute inset-x-0 bottom-0 z-40 border-t border-line bg-paper px-5 pt-5"
+      className="border-t border-line bg-paper px-5 pt-5"
       style={{ paddingBottom: Math.max(insets.bottom, 20) }}
       testID="optional-update-banner"
     >
@@ -50,7 +46,9 @@ export function OptionalUpdateBanner(): React.ReactNode {
           onPress={() => void run(startOptionalUpdate)}
           testID="optional-update-action"
         >
-          {pending ? <ActivityIndicator /> : (
+          {pending ? (
+            <ActivityIndicator />
+          ) : (
             <Text className="font-body text-product-body font-semibold text-primary-foreground">
               {copy.updateAction}
             </Text>
@@ -64,9 +62,7 @@ export function OptionalUpdateBanner(): React.ReactNode {
           onPress={() => void run(dismissOptionalUpdate)}
           testID="optional-update-dismiss"
         >
-          <Text className="font-body text-product-body font-semibold text-foreground">
-            {copy.dismiss}
-          </Text>
+          <Text className="font-body text-product-body font-semibold text-foreground">{copy.dismiss}</Text>
         </Pressable>
       </View>
     </View>

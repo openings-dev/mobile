@@ -2,6 +2,7 @@ import {
   buildOpportunityCardPresentation,
   formatOpportunityTag,
   formatVisibleResultRange,
+  locationLabel,
 } from "@/domain/openings/presentation";
 import { makeOpportunity } from "../fixtures/openings";
 
@@ -53,9 +54,25 @@ describe("opportunity presentation", () => {
     expect(formatOpportunityTag("remote", "pt-BR")).toBe("Remoto");
     expect(formatOpportunityTag("React Native", "en")).toBe("React Native");
     expect(formatOpportunityTag("especialista", "de")).toBe("Spezialist");
-    expect(formatOpportunityTag("product-design", "en")).toBe(
-      "Product Design",
-    );
+    expect(formatOpportunityTag("product-design", "en")).toBe("Product Design");
+  });
+
+  it("localizes the taxonomy and avoids duplicating work model as a location", () => {
+    expect(formatOpportunityTag("data-ai", "pt-BR")).toBe("Dados e IA");
+    expect(formatOpportunityTag("en", "pt-BR")).toBe("Inglês");
+    expect(formatOpportunityTag("part-time", "fr")).toBe("Temps partiel");
+    expect(formatOpportunityTag("devops-sre", "de")).toBe("DevOps / SRE");
+    const role = makeOpportunity("localized", {
+      jobLocation: { displayText: "Brazil · Remote", workModel: "remote" },
+    });
+    expect(locationLabel(role, "Mundo todo", "pt-BR")).toBe("Brasil");
+    expect(
+      locationLabel(
+        makeOpportunity("remote", { jobLocation: { displayText: "Remote", workModel: "remote" } }),
+        "Worldwide",
+        "en",
+      ),
+    ).toBeUndefined();
   });
 
   it("describes the visible range without inventing a first result", () => {

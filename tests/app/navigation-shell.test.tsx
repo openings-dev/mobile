@@ -68,10 +68,17 @@ describe("native navigation shell", () => {
 
   it("keeps the three product destinations in a header-only stack", async () => {
     const screen = await render(
-      <SafeAreaProvider initialMetrics={{ frame: { height: 844, width: 390, x: 0, y: 0 }, insets: { bottom: 0, left: 0, right: 0, top: 0 } }}>
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 844, width: 390, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
         <LocaleProvider>
           <ThemeProvider>
-            <BlockedAuthorsProvider><AppShellLayout /></BlockedAuthorsProvider>
+            <BlockedAuthorsProvider>
+              <AppShellLayout />
+            </BlockedAuthorsProvider>
           </ThemeProvider>
         </LocaleProvider>
       </SafeAreaProvider>,
@@ -83,16 +90,27 @@ describe("native navigation shell", () => {
     expect(screen.queryByText(/compare/i)).toBeNull();
     expect(mockUsedTabs).toBe(false);
     expect(mockUsedStack).toBe(true);
-    expect(mockCapturedStackOptions).toEqual(expect.objectContaining({
-      contentStyle: expect.objectContaining({ backgroundColor: expect.any(String) }),
-      headerShown: true,
-    }));
+    expect(mockCapturedStackOptions).toEqual(
+      expect.objectContaining({
+        contentStyle: expect.objectContaining({ backgroundColor: expect.any(String) }),
+        headerShown: true,
+      }),
+    );
 
-    const renderHeader = mockCapturedStackOptions.header as () => React.ReactElement;
+    const renderHeader = mockCapturedStackOptions.header as (props: {
+      route: { name: string };
+    }) => React.ReactElement;
     const header = await render(
-      <SafeAreaProvider initialMetrics={{ frame: { height: 844, width: 390, x: 0, y: 0 }, insets: { bottom: 0, left: 0, right: 0, top: 0 } }}>
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 844, width: 390, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
         <LocaleProvider>
-          <ThemeProvider><BlockedAuthorsProvider>{renderHeader()}</BlockedAuthorsProvider></ThemeProvider>
+          <ThemeProvider>
+            <BlockedAuthorsProvider>{renderHeader({ route: { name: "jobs" } })}</BlockedAuthorsProvider>
+          </ThemeProvider>
         </LocaleProvider>
       </SafeAreaProvider>,
     );

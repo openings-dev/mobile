@@ -1,5 +1,6 @@
-import { Check } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { Check, X } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useAppTheme } from "@/contexts/theme";
 
@@ -9,6 +10,7 @@ export interface PreferenceOption<TValue extends string> {
 }
 
 interface PreferencePopoverProps<TValue extends string> {
+  closeLabel: string;
   onClose: () => void;
   onSelect: (value: TValue) => void;
   options: readonly PreferenceOption<TValue>[];
@@ -18,6 +20,7 @@ interface PreferencePopoverProps<TValue extends string> {
 }
 
 export function PreferencePopover<TValue extends string>({
+  closeLabel,
   onClose,
   onSelect,
   options,
@@ -30,52 +33,59 @@ export function PreferencePopover<TValue extends string>({
   if (!visible) return null;
 
   return (
-    <Pressable
-      accessibilityLabel={title}
-      accessibilityViewIsModal
-      className="absolute inset-0 z-20 justify-end bg-overlay/20 px-16 pb-24"
-      onPress={onClose}
-    >
-      <Pressable
-        className="ml-auto w-full max-w-[284px] overflow-hidden rounded-card border border-line bg-paper py-1 shadow-floating"
-        onPress={(event) => event.stopPropagation()}
+    <View accessibilityViewIsModal className="absolute inset-0 z-20 justify-end bg-overlay">
+      <Pressable accessible={false} className="absolute inset-0" onPress={onClose} />
+      <SafeAreaView
+        edges={["bottom", "left", "right"]}
+        className="max-h-[86%] w-full rounded-t-editorial bg-paper px-5 pb-3"
       >
-        <Text
-          accessibilityRole="header"
-          className="px-16 pb-2 pt-3 font-body text-label font-semibold text-muted-foreground"
-        >
-          {title}
-        </Text>
-        {options.map((option) => {
-          const selected = option.value === selectedValue;
+        <View className="mt-3 h-[4px] w-10 self-center rounded-pill bg-line" />
+        <View className="min-h-[76px] flex-row items-center gap-3">
+          <Text
+            accessibilityRole="header"
+            className="flex-1 font-display text-section-title font-semibold tracking-[-0.8px] text-foreground"
+          >
+            {title}
+          </Text>
+          <Pressable
+            accessibilityLabel={closeLabel}
+            accessibilityRole="button"
+            className="h-11 w-11 items-center justify-center rounded-pill active:bg-primary-soft"
+            onPress={onClose}
+          >
+            <X color={theme.colors.foreground} size={21} strokeWidth={1.8} />
+          </Pressable>
+        </View>
+        <ScrollView className="shrink">
+          {options.map((option) => {
+            const selected = option.value === selectedValue;
 
-          return (
-            <Pressable
-              accessibilityLabel={option.label}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              className={selected
-                ? "mx-1 min-h-12 flex-row items-center gap-3 rounded-control border border-primary-deep bg-primary-soft px-3"
-                : "mx-1 min-h-12 flex-row items-center gap-3 rounded-control border border-transparent px-3"}
-              key={option.value}
-              onPress={() => onSelect(option.value)}
-            >
-              <View className="w-4 items-center">
-                {selected ? (
-                  <Check
-                    color={theme.colors["primary-deep"]}
-                    size={16}
-                    strokeWidth={1.8}
-                  />
-                ) : null}
-              </View>
-              <Text className="font-body text-product-body font-medium text-foreground">
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </Pressable>
-    </Pressable>
+            return (
+              <Pressable
+                accessibilityLabel={option.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                className={
+                  selected
+                    ? "my-0.5 min-h-[54px] flex-row items-center gap-3 rounded-control border border-primary-deep bg-primary-soft px-3"
+                    : "my-0.5 min-h-[54px] flex-row items-center gap-3 rounded-control border border-transparent px-3"
+                }
+                key={option.value}
+                onPress={() => onSelect(option.value)}
+              >
+                <View className="w-5 items-center">
+                  {selected ? (
+                    <Check color={theme.colors["primary-deep"]} size={16} strokeWidth={1.8} />
+                  ) : null}
+                </View>
+                <Text className="shrink font-body text-product-body font-medium text-foreground">
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }

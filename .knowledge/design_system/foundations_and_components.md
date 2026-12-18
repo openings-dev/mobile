@@ -61,38 +61,30 @@ native accessibility state.
 
 ## Content patterns
 
-The global application header uses the canonical monochrome Openings wordmark geometry and
-a 44-point menu trigger. The right-side drawer contains only Jobs, Communities,
-Authors, the public GitHub support card, and compact appearance and language
-controls. Preferences open as bounded popovers above the drawer footer. Wordmark
-color follows the semantic foreground role; do not introduce a separate mobile
-logo treatment.
+The application header shows the canonical monochrome Openings wordmark, the
+Star on GitHub link and a 44-point menu trigger. The menu leads to browsing,
+saved jobs, new matches, sharing and preferences. Its footer includes project
+support. Appearance and language controls live inside Preferences.
 
-The Jobs discovery workspace keeps search, country, stack or technology, and the
-More action visible. Discovery shortcuts and the complete filter taxonomy live in
-the native More sheet, which exposes selected state, a filter count, clear behavior,
-and a result-count action. Active filters remain removable from the workspace. This
-is the native equivalent of the responsive web contract, not a literal DOM layout.
+Jobs puts the title and local collections above search and the filter control.
+Quick choices use the available data. Selected criteria become removable chips.
+The filter sheet groups work model, seniority, technology and country first.
+Additional criteria remain accessible through More filters. Results pair a
+localized count with a sort control.
 
-Opportunity discovery should prioritize scanning: role, organization or community,
-location and work model, salary when supplied, technology and seniority, author or
-repository context, and posting recency. Missing optional data remains absent; never
-invent values to balance a card.
+Cards lead with the role and save control. Community and author links open
+their native profiles independently. The remaining facts use work model,
+seniority, location, technology and a short publication date when available.
+Saving shows a confirmation with undo and a link to saved jobs.
 
-When device-local history contains relevant listings from after the previous visit,
-Jobs shows the mint `New matches for you` callout between discovery controls and the
-result toolbar. Dismissal persists locally and the action applies the existing
-`newOnly` filter contract.
+When a followed search has unviewed matches since the previous visit, Jobs
+shows a dismissible callout leading to New for you. The dedicated route lets
+the user manage the local search.
 
-Job details use a wordmark/X header, identity-first hierarchy, 32-point title,
-`Data confidence` card, and a fixed safe-area action dock. The compact dock keeps
-opening the original listing as its persistent primary action and exposes sharing,
-saving, and reporting through a native secondary-action sheet. Every dock control
-and sheet row preserves the minimum interactive target. `Data confidence` shows
-verification availability, publication time, source count, ordered provenance
-fields, and source links without inventing missing facts. Community and author
-screens are identity-led destinations, not generic search results with a label
-changed.
+Job details use a Back, Actions and Save header, community identity, a 31-point
+title and a fixed safe-area dock that opens the original listing. Data sources
+show verification availability, publication time, source count, field provenance
+and source links. Profiles link to GitHub and list the matching publications.
 
 Lucide React Native is the application icon language. Use the icon that matches the
 responsive web surface, an explicit semantic color, and a consistent 1.8 stroke.

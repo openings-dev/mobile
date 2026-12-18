@@ -7,7 +7,7 @@ import {
 } from "@/app/jobs/helpers/filter-presentation";
 
 describe("Jobs filter presentation", () => {
-  it("counts only filters owned by the More modal", () => {
+  it("counts filters in the sheet including country and technologies", () => {
     const filters = {
       ...createDefaultJobFilters(),
       country: "Brazil",
@@ -17,7 +17,7 @@ describe("Jobs filter presentation", () => {
       savedOnly: true,
     };
 
-    expect(countModalFilters(filters)).toBe(3);
+    expect(countModalFilters(filters)).toBe(5);
   });
 
   it.each([
@@ -62,10 +62,7 @@ describe("Jobs filter presentation", () => {
       "freshness:7",
     ]);
 
-    const withoutOctocat = removeActiveJobFilter(
-      filters,
-      items.find(({ id }) => id === "author:octocat")!,
-    );
+    const withoutOctocat = removeActiveJobFilter(filters, items.find(({ id }) => id === "author:octocat")!);
     expect(withoutOctocat.authors).toEqual(["hubot"]);
   });
 });
